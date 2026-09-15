@@ -1,0 +1,14 @@
+{
+	"name": "judgy",
+	"version": "0.0.1",
+	"description": "A tiny, tree-shakable router for System 1 decision models. Declare once, call any provider. Not for generative LLMs.",
+	"license": "MIT",
+	"type": "module",
+	"files": [
+		"README.md",
+		"LICENSE"
+	],
+	"devDependencies": {
+		"@types/bun": "latest"
+	}
+}
