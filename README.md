@@ -67,6 +67,57 @@ Every client exposes the same `run` method, so switching provider is a one-line 
 createJudgy({ fetch: myFetch }).jev(key, model);
 ```
 
+## Context
+
+The context is what the model judges. `.text()` and `.image()` can be repeated.
+
+```ts
+const ctx = context()
+  .text(ticket)
+  .image(photoBase64);
+```
+
+Images are base64 strings, PNG or JPEG. judgy reads the format from the data, so there is nothing else to pass.
+
+All four providers accept images. If the chosen provider or model can't take one, judgy logs a `console.error`, leaves the image out and still runs the questions.
+
+## Questions
+
+A question has an id, a prompt and one of three kinds. The kind is the last call and returns an immutable question. Each kind takes criteria that tell the model what its answers mean.
+
+```ts
+const fraud = question("fraud")
+  .ask("Does this look fraudulent?")
+  .bool({
+    true: "The photo looks staged or reused.",
+    false: "Nothing suspicious.",
+  });
+
+const action = question("action")
+  .ask("What should we do?")
+  .choice({
+    approve: "The damage is clear and the order is recent.",
+    reject: "No damage is visible, or the claim is out of policy.",
+    escalate: "The evidence is unclear.",
+  });
+
+const urgency = question("urgency")
+  .ask("How urgent is this?")
+  .score([
+    "Can wait a week.",
+    "Should be handled today.",
+    "Needs a reply within the hour.",
+  ]);
+```
+
+| Kind                | Criteria                                                  | Answer value                               |
+| ------------------- | --------------------------------------------------------- | ------------------------------------------ |
+| `.bool(criteria?)`  | optional descriptions of `true` and `false`               | `boolean`                                  |
+| `.choice(criteria)` | 2 to 255 options, each with a description                 | one of the options                         |
+| `.score(levels)`    | 2 to 10 level descriptions, lowest first                  | level number from 0, can fall between two  |
+
+Criteria are optional for `bool` and `choice`. `.bool()` works on its own, and `.choice("approve", "reject", "escalate")` takes bare option names.
+
 ## Status
 
 `0.0.1` is a name reservation. Watch or star the [GitHub repository](https://github.com/feuersteiner/judgy) to follow progress.
