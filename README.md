@@ -17,6 +17,30 @@ System 1 models are fast, decision-focused models: they pick, classify and decid
 - **Tiny, zero dependencies.** No vendor SDKs. Every provider is a plain `fetch` call.
 - **TypeScript first.** Answers are typed from the questions you ask.
 
+## Install
+
+```bash
+npm install judgy
+```
+
+## Quick start
+
+```ts
+import { createJudgy, context, question } from "judgy";
+
+const judgy = createJudgy().jev(process.env.JEV_API_KEY, "<model>");
+
+const ctx = context().text("Refund request: the item arrived broken.");
+const fraud = question("fraud").ask("Does this look fraudulent?").bool();
+
+const answer = await judgy.run(ctx, fraud);
+
+if (answer.ok) {
+  answer.value;       // boolean
+  answer.probability; // how likely the answer is true, 0 to 1
+}
+```
+
 ## Status
 
 `0.0.1` is a name reservation. Watch or star the [GitHub repository](https://github.com/feuersteiner/judgy) to follow progress.
