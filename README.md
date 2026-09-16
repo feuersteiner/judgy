@@ -41,6 +41,32 @@ if (answer.ok) {
 }
 ```
 
+## Client
+
+Pick a provider and pass its API key and model. The call returns a ready client. Clef runs on Cloudflare Workers AI, so it also takes your Cloudflare account id.
+
+```ts
+createJudgy().jev(key, model);
+createJudgy().luna(key, model);
+createJudgy().google(key, model);
+createJudgy().clef(key, model, accountId);
+```
+
+| Provider                     | Call                           | Models                      |
+| ---------------------------- | ------------------------------ | --------------------------- |
+| Jev (TypeSafe)               | `.jev(key, model)`             | `jev-latest`, `jev-preview` |
+| GPT Luna decisions (OpenAI)  | `.luna(key, model)`            | `gpt-6-luna`                |
+| Google decisions (Gemini)    | `.google(key, model)`          | `gemini-decision-1`         |
+| Clef (Cloudflare Workers AI) | `.clef(key, model, accountId)` | `clef`, `clef-flash`        |
+
+Every client exposes the same `run` method, so switching provider is a one-line change.
+
+`createJudgy()` takes one optional setting: your own `fetch`, for tests, proxies or logging. It defaults to the global `fetch`.
+
+```ts
+createJudgy({ fetch: myFetch }).jev(key, model);
+```
+
 ## Status
 
 `0.0.1` is a name reservation. Watch or star the [GitHub repository](https://github.com/feuersteiner/judgy) to follow progress.
