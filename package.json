@@ -1,13 +1,37 @@
 {
 	"name": "judgy",
 	"version": "0.0.1",
-	"description": "A tiny, tree-shakable router for System 1 decision models. Declare once, call any provider. Not for generative LLMs.",
+	"description": "A tiny, zero-dependency router for System 1 decision models. Declare once, call any provider. Not for generative LLMs.",
+	"keywords": [
+		"judgy",
+		"judge",
+		"system1",
+		"system-1",
+		"decision-model",
+		"decision-models",
+		"router",
+		"model-router",
+		"typescript",
+		"tree-shakable"
+	],
 	"license": "MIT",
 	"type": "module",
 	"files": [
 		"README.md",
 		"LICENSE"
 	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/feuersteiner/judgy.git"
+	},
+	"homepage": "https://github.com/feuersteiner/judgy#readme",
+	"bugs": {
+		"url": "https://github.com/feuersteiner/judgy/issues"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
 	"devDependencies": {
 		"@types/bun": "latest"
 	}
