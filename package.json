@@ -32,7 +32,12 @@
 		"access": "public",
 		"registry": "https://registry.npmjs.org/"
 	},
+	"scripts": {
+		"lint": "prettier --check .",
+		"format": "prettier --write ."
+	},
 	"devDependencies": {
-		"@types/bun": "latest"
+		"@types/bun": "latest",
+		"prettier": "^3.8.3"
 	}
 }

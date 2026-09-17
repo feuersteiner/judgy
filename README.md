@@ -26,18 +26,18 @@ npm install judgy
 ## Quick start
 
 ```ts
-import { createJudgy, context, question } from "judgy";
+import { createJudgy, context, question } from 'judgy';
 
-const judgy = createJudgy().jev(process.env.JEV_API_KEY, "<model>");
+const judgy = createJudgy().jev(process.env.JEV_API_KEY, '<model>');
 
-const ctx = context().text("Refund request: the item arrived broken.");
-const fraud = question("fraud").ask("Does this look fraudulent?").bool();
+const ctx = context().text('Refund request: the item arrived broken.');
+const fraud = question('fraud').ask('Does this look fraudulent?').bool();
 
 const answer = await judgy.run(ctx, fraud);
 
 if (answer.ok) {
-  answer.value;       // boolean
-  answer.probability; // how likely the answer is true, 0 to 1
+	answer.value; // boolean
+	answer.probability; // how likely the answer is true, 0 to 1
 }
 ```
 
@@ -72,9 +72,7 @@ createJudgy({ fetch: myFetch }).jev(key, model);
 The context is what the model judges. `.text()` and `.image()` can be repeated.
 
 ```ts
-const ctx = context()
-  .text(ticket)
-  .image(photoBase64);
+const ctx = context().text(ticket).image(photoBase64);
 ```
 
 Images are base64 strings, PNG or JPEG. judgy reads the format from the data, so there is nothing else to pass.
@@ -86,35 +84,27 @@ All four providers accept images. If the chosen provider or model can't take one
 A question has an id, a prompt and one of three kinds. The kind is the last call and returns an immutable question. Each kind takes criteria that tell the model what its answers mean.
 
 ```ts
-const fraud = question("fraud")
-  .ask("Does this look fraudulent?")
-  .bool({
-    true: "The photo looks staged or reused.",
-    false: "Nothing suspicious.",
-  });
+const fraud = question('fraud').ask('Does this look fraudulent?').bool({
+	true: 'The photo looks staged or reused.',
+	false: 'Nothing suspicious.'
+});
 
-const action = question("action")
-  .ask("What should we do?")
-  .choice({
-    approve: "The damage is clear and the order is recent.",
-    reject: "No damage is visible, or the claim is out of policy.",
-    escalate: "The evidence is unclear.",
-  });
+const action = question('action').ask('What should we do?').choice({
+	approve: 'The damage is clear and the order is recent.',
+	reject: 'No damage is visible, or the claim is out of policy.',
+	escalate: 'The evidence is unclear.'
+});
 
-const urgency = question("urgency")
-  .ask("How urgent is this?")
-  .score([
-    "Can wait a week.",
-    "Should be handled today.",
-    "Needs a reply within the hour.",
-  ]);
+const urgency = question('urgency')
+	.ask('How urgent is this?')
+	.score(['Can wait a week.', 'Should be handled today.', 'Needs a reply within the hour.']);
 ```
 
-| Kind                | Criteria                                                  | Answer value                               |
-| ------------------- | --------------------------------------------------------- | ------------------------------------------ |
-| `.bool(criteria?)`  | optional descriptions of `true` and `false`               | `boolean`                                  |
-| `.choice(criteria)` | 2 to 255 options, each with a description                 | one of the options                         |
-| `.score(levels)`    | 2 to 10 level descriptions, lowest first                  | level number from 0, can fall between two  |
+| Kind                | Criteria                                    | Answer value                              |
+| ------------------- | ------------------------------------------- | ----------------------------------------- |
+| `.bool(criteria?)`  | optional descriptions of `true` and `false` | `boolean`                                 |
+| `.choice(criteria)` | 2 to 255 options, each with a description   | one of the options                        |
+| `.score(levels)`    | 2 to 10 level descriptions, lowest first    | level number from 0, can fall between two |
 
 Criteria are optional for `bool` and `choice`. `.bool()` works on its own, and `.choice("approve", "reject", "escalate")` takes bare option names.
 
@@ -126,10 +116,10 @@ Criteria are optional for `bool` and `choice`. `.bool()` works on its own, and `
 const answer = await judgy.run(ctx, fraud);
 
 if (answer.ok) {
-  answer.value;       // boolean
-  answer.probability; // how likely the answer is true, 0 to 1
+	answer.value; // boolean
+	answer.probability; // how likely the answer is true, 0 to 1
 } else {
-  answer.error;       // JudgyError
+	answer.error; // JudgyError
 }
 ```
 
@@ -138,8 +128,8 @@ Pass several questions to get a record keyed by question id.
 ```ts
 const answers = await judgy.run(ctx, [action, fraud, urgency]);
 
-if (answers.action.ok)  answers.action.value;  // "approve" | "reject" | "escalate"
-if (answers.fraud.ok)   answers.fraud.value;   // boolean
+if (answers.action.ok) answers.action.value; // "approve" | "reject" | "escalate"
+if (answers.fraud.ok) answers.fraud.value; // boolean
 if (answers.urgency.ok) answers.urgency.value; // number, 0 to 2 here
 ```
 
@@ -158,43 +148,46 @@ Questions in one run are independent. Each sees the context, never another quest
 
 ```ts
 interface Question<Id extends string, A extends Answer> {
-  readonly id: Id;
-  readonly prompt: string;
-  readonly kind: "choice" | "bool" | "score";
+	readonly id: Id;
+	readonly prompt: string;
+	readonly kind: 'choice' | 'bool' | 'score';
 }
 
-interface ChoiceQuestion<Id extends string, O extends string> extends Question<Id, ChoiceAnswer<O>> {
-  readonly options: readonly O[];
-  readonly criteria?: Readonly<Partial<Record<O, string>>>;
+interface ChoiceQuestion<Id extends string, O extends string> extends Question<
+	Id,
+	ChoiceAnswer<O>
+> {
+	readonly options: readonly O[];
+	readonly criteria?: Readonly<Partial<Record<O, string>>>;
 }
 interface BoolQuestion<Id extends string> extends Question<Id, BoolAnswer> {
-  readonly criteria?: { readonly true?: string; readonly false?: string };
+	readonly criteria?: { readonly true?: string; readonly false?: string };
 }
 interface ScoreQuestion<Id extends string> extends Question<Id, ScoreAnswer> {
-  readonly levels: readonly string[]; // lowest first
+	readonly levels: readonly string[]; // lowest first
 }
 
 interface Ok<T> {
-  readonly ok: true;
-  readonly value: T;
-  readonly raw: unknown; // the provider's answer, untouched
+	readonly ok: true;
+	readonly value: T;
+	readonly raw: unknown; // the provider's answer, untouched
 }
 interface Failed {
-  readonly ok: false;
-  readonly error: JudgyError;
+	readonly ok: false;
+	readonly error: JudgyError;
 }
 
 type BoolAnswer =
-  | (Ok<boolean> & { readonly probability: number }) // probability of true
-  | Failed;
+	| (Ok<boolean> & { readonly probability: number }) // probability of true
+	| Failed;
 
 type ChoiceAnswer<O extends string> =
-  | (Ok<O> & { readonly confidence: number; readonly probabilities: Readonly<Record<O, number>> })
-  | Failed;
+	| (Ok<O> & { readonly confidence: number; readonly probabilities: Readonly<Record<O, number>> })
+	| Failed;
 
 type ScoreAnswer =
-  | (Ok<number> & { readonly confidence: number; readonly probabilities: readonly number[] }) // one per level
-  | Failed;
+	| (Ok<number> & { readonly confidence: number; readonly probabilities: readonly number[] }) // one per level
+	| Failed;
 
 type Answer = BoolAnswer | ChoiceAnswer<string> | ScoreAnswer;
 ```
