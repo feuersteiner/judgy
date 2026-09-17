@@ -118,6 +118,42 @@ const urgency = question("urgency")
 
 Criteria are optional for `bool` and `choice`. `.bool()` works on its own, and `.choice("approve", "reject", "escalate")` takes bare option names.
 
+## Run
+
+`run` takes a context and one question, and resolves to its answer. Check `ok` before reading the value.
+
+```ts
+const answer = await judgy.run(ctx, fraud);
+
+if (answer.ok) {
+  answer.value;       // boolean
+  answer.probability; // how likely the answer is true, 0 to 1
+} else {
+  answer.error;       // JudgyError
+}
+```
+
+Pass several questions to get a record keyed by question id.
+
+```ts
+const answers = await judgy.run(ctx, [action, fraud, urgency]);
+
+if (answers.action.ok)  answers.action.value;  // "approve" | "reject" | "escalate"
+if (answers.fraud.ok)   answers.fraud.value;   // boolean
+if (answers.urgency.ok) answers.urgency.value; // number, 0 to 2 here
+```
+
+Questions in one run are independent. Each sees the context, never another question's answer. All of them travel in a single request.
+
+### Failures
+
+`run` does not reject when a provider fails. The failure comes back as the answer.
+
+- If the request fails, every answer has `ok: false` and the same `error`.
+- If the provider declines one question, only that answer fails.
+
+`run` throws only for mistakes in your code. Ids must be unique within a run; a duplicate throws a `JudgyError` before any request is sent.
+
 ## Status
 
 `0.0.1` is a name reservation. Watch or star the [GitHub repository](https://github.com/feuersteiner/judgy) to follow progress.
