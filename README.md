@@ -154,6 +154,51 @@ Questions in one run are independent. Each sees the context, never another quest
 
 `run` throws only for mistakes in your code. Ids must be unique within a run; a duplicate throws a `JudgyError` before any request is sent.
 
+## Types
+
+```ts
+interface Question<Id extends string, A extends Answer> {
+  readonly id: Id;
+  readonly prompt: string;
+  readonly kind: "choice" | "bool" | "score";
+}
+
+interface ChoiceQuestion<Id extends string, O extends string> extends Question<Id, ChoiceAnswer<O>> {
+  readonly options: readonly O[];
+  readonly criteria?: Readonly<Partial<Record<O, string>>>;
+}
+interface BoolQuestion<Id extends string> extends Question<Id, BoolAnswer> {
+  readonly criteria?: { readonly true?: string; readonly false?: string };
+}
+interface ScoreQuestion<Id extends string> extends Question<Id, ScoreAnswer> {
+  readonly levels: readonly string[]; // lowest first
+}
+
+interface Ok<T> {
+  readonly ok: true;
+  readonly value: T;
+  readonly raw: unknown; // the provider's answer, untouched
+}
+interface Failed {
+  readonly ok: false;
+  readonly error: JudgyError;
+}
+
+type BoolAnswer =
+  | (Ok<boolean> & { readonly probability: number }) // probability of true
+  | Failed;
+
+type ChoiceAnswer<O extends string> =
+  | (Ok<O> & { readonly confidence: number; readonly probabilities: Readonly<Record<O, number>> })
+  | Failed;
+
+type ScoreAnswer =
+  | (Ok<number> & { readonly confidence: number; readonly probabilities: readonly number[] }) // one per level
+  | Failed;
+
+type Answer = BoolAnswer | ChoiceAnswer<string> | ScoreAnswer;
+```
+
 ## Status
 
 `0.0.1` is a name reservation. Watch or star the [GitHub repository](https://github.com/feuersteiner/judgy) to follow progress.
