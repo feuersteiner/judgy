@@ -33,6 +33,7 @@
 		"registry": "https://registry.npmjs.org/"
 	},
 	"scripts": {
+		"check": "tsc --noEmit",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write ."
 	},
