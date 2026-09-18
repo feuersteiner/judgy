@@ -1,0 +1,8 @@
+# Git hooks. `bun install` installs them through the `prepare` script.
+pre-commit:
+  jobs:
+    - name: format
+      run: bun --no-env-file x --no-install prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: check
+      run: bun --no-env-file run lint && bun --no-env-file run check

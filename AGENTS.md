@@ -2,6 +2,15 @@
 
 Read [README.md](README.md) for the public API before changing behavior.
 
+## Commands
+
+- `bun install`: install dependencies and the lefthook Git hooks.
+- `bun run lint`: check Prettier formatting, then run ESLint.
+- `bun run format`: format every file with Prettier.
+- `bun run check`: type-check with `tsc --noEmit`.
+
+The pre-commit hook formats staged files, then runs `lint` and `check`.
+
 ## TypeScript layout
 
 - Define object shapes with `interface` in the `types.ts` beside the code that uses them. Keep type aliases there too.
