@@ -5,6 +5,17 @@ const classSyntaxRestrictions = [
 	}
 ];
 
+const typeLocationRestrictions = [
+	{
+		selector: 'TSInterfaceDeclaration',
+		message: 'Define interfaces in the types.ts beside the code that uses them.'
+	},
+	{
+		selector: 'TSTypeAliasDeclaration',
+		message: 'Define type aliases in the types.ts beside the code that uses them.'
+	}
+];
+
 export const sharedRules = {
 	'func-style': ['error', 'expression'],
 	curly: ['error', 'multi'],
@@ -24,6 +35,10 @@ export const sharedRules = {
 		{ selector: 'enum', format: ['PascalCase'], suffix: ['Enum'] },
 		{ selector: 'typeLike', format: ['PascalCase'] }
 	]
+};
+
+export const typeLocationRules = {
+	'no-restricted-syntax': ['error', ...classSyntaxRestrictions, ...typeLocationRestrictions]
 };
 
 export const typeScriptRules = {
