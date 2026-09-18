@@ -25,3 +25,13 @@ export const sharedRules = {
 		{ selector: 'typeLike', format: ['PascalCase'] }
 	]
 };
+
+export const typeScriptRules = {
+	'max-lines': ['error', { max: 70, skipBlankLines: true, skipComments: true }],
+	'check-file/filename-naming-convention': [
+		'error',
+		{ '**/*.ts': '+([a-z])' },
+		{ ignoreMiddleExtensions: true }
+	],
+	'check-file/folder-naming-convention': ['error', { '**/src/**/': 'KEBAB_CASE' }]
+};

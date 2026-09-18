@@ -1,13 +1,15 @@
 import prettier from 'eslint-config-prettier';
+import checkFile from 'eslint-plugin-check-file';
 import path from 'node:path';
 import js from '@eslint/js';
 import { defineConfig, globalIgnores, includeIgnoreFile } from 'eslint/config';
 import globals from 'globals';
 import ts from 'typescript-eslint';
-import { sharedRules } from './eslint-rules.js';
+import { sharedRules, typeScriptRules } from './eslint-rules.js';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 const sourceFiles = ['**/*.{js,mjs,cjs,ts,mts,cts}'];
+const typeScriptFiles = ['**/*.{ts,mts,cts}'];
 
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
@@ -20,5 +22,10 @@ export default defineConfig(
 		languageOptions: { globals: { ...globals.node } },
 		linterOptions: { reportUnusedDisableDirectives: 'error' },
 		rules: sharedRules
+	},
+	{
+		files: typeScriptFiles,
+		plugins: { 'check-file': checkFile },
+		rules: typeScriptRules
 	}
 );
