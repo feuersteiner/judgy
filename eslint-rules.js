@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+
 const classSyntaxRestrictions = [
 	{
 		selector: 'PropertyDefinition[value.type="FunctionExpression"]',
@@ -41,6 +44,28 @@ export const typeLocationRules = {
 	'no-restricted-syntax': ['error', ...classSyntaxRestrictions, ...typeLocationRestrictions]
 };
 
+const maxDirectoryFiles = {
+	meta: {
+		type: 'suggestion',
+		schema: [{ type: 'object', properties: { max: { type: 'integer', minimum: 1 } } }]
+	},
+	create: (context) => ({
+		Program: (node) => {
+			const max = context.options[0]?.max ?? 5;
+			const directory = path.dirname(context.filename);
+			const count = readdirSync(directory).filter((name) => name.endsWith('.ts')).length;
+			if (count > max)
+				context.report({
+					node,
+					loc: { line: 1, column: 0 },
+					message: `${count} .ts files in this directory; keep at most ${max}. Group related files into subdirectories by concern.`
+				});
+		}
+	})
+};
+
+export const judgyPlugin = { rules: { 'max-directory-files': maxDirectoryFiles } };
+
 export const typeScriptRules = {
 	'max-lines': ['error', { max: 70, skipBlankLines: true, skipComments: true }],
 	'check-file/filename-naming-convention': [
@@ -48,5 +73,6 @@ export const typeScriptRules = {
 		{ '**/*.ts': '+([a-z])' },
 		{ ignoreMiddleExtensions: true }
 	],
-	'check-file/folder-naming-convention': ['error', { '**/src/**/': 'KEBAB_CASE' }]
+	'check-file/folder-naming-convention': ['error', { '**/src/**/': 'KEBAB_CASE' }],
+	'judgy/max-directory-files': ['error', { max: 5 }]
 };
