@@ -1,0 +1,47 @@
+import type { JudgyError } from '../errors.ts';
+import type {
+	AnyQuestion,
+	BoolQuestion,
+	ChoiceQuestion,
+	ScoreQuestion
+} from '../question/types.ts';
+
+export interface Ok<T> {
+	readonly ok: true;
+	readonly value: T;
+	readonly raw: unknown; // the provider's answer, untouched
+}
+
+export interface Failed {
+	readonly ok: false;
+	readonly error: JudgyError;
+}
+
+export type BoolAnswer =
+	| (Ok<boolean> & { readonly probability: number }) // probability of true
+	| Failed;
+
+export type ChoiceAnswer<O extends string> =
+	| (Ok<O> & { readonly confidence: number; readonly probabilities: Readonly<Record<O, number>> })
+	| Failed;
+
+export type ScoreAnswer =
+	| (Ok<number> & { readonly confidence: number; readonly probabilities: readonly number[] }) // one per level
+	| Failed;
+
+export type Answer = BoolAnswer | ChoiceAnswer<string> | ScoreAnswer;
+
+/** The answer type a given question resolves to. */
+export type AnswerOf<Q extends AnyQuestion> =
+	Q extends ChoiceQuestion<string, infer O extends string>
+		? ChoiceAnswer<O>
+		: Q extends BoolQuestion<string>
+			? BoolAnswer
+			: Q extends ScoreQuestion<string>
+				? ScoreAnswer
+				: never;
+
+/** Answers for several questions, keyed by each question's id. */
+export type AnswersOf<Qs extends readonly AnyQuestion[]> = {
+	readonly [Q in Qs[number] as Q['id']]: AnswerOf<Q>;
+};
