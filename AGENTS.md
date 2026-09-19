@@ -7,9 +7,10 @@ Read [README.md](README.md) for the public API before changing behavior.
 - `bun install`: install dependencies and the lefthook Git hooks.
 - `bun run lint`: check Prettier formatting, then run ESLint.
 - `bun run format`: format every file with Prettier.
-- `bun run check`: type-check with `tsc --noEmit`.
+- `bun run check`: type-check with `tsc --noEmit`, tests included.
+- `bun run test`: run the tests with a fake `fetch`. They never call a provider.
 
-The pre-commit hook formats staged files, then runs `lint` and `check`.
+The pre-commit hook formats staged files, then runs `lint` and `check`. The pre-push hook runs `test`.
 
 ## TypeScript layout
 

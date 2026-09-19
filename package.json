@@ -36,7 +36,8 @@
 		"prepare": "lefthook install",
 		"check": "tsc --noEmit",
 		"lint": "prettier --check . && eslint .",
-		"format": "prettier --write ."
+		"format": "prettier --write .",
+		"test": "bun test"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

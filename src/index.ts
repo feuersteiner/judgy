@@ -1,4 +1,5 @@
 export { context } from './context/index.ts';
+export { question } from './question/index.ts';
 export { JudgyError } from './errors.ts';
 
 export type * from './answer/types.ts';
