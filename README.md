@@ -102,7 +102,7 @@ const urgency = question('urgency')
 
 | Kind                | Criteria                                    | Answer value                              |
 | ------------------- | ------------------------------------------- | ----------------------------------------- |
-| `.bool(criteria?)`  | optional descriptions of `true` and `false` | `boolean`                                 |
+| `.bool(criteria?)`  | optional descriptions of `true` and `false` | `boolean`, true from a probability of 0.5 |
 | `.choice(criteria)` | 2 to 255 options, each with a description   | one of the options                        |
 | `.score(levels)`    | 2 to 10 level descriptions, lowest first    | level number from 0, can fall between two |
 
