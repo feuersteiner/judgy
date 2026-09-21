@@ -52,12 +52,12 @@ createJudgy().google(key, model);
 createJudgy().clef(key, model, accountId);
 ```
 
-| Provider                     | Call                           | Models                      |
-| ---------------------------- | ------------------------------ | --------------------------- |
-| Jev (TypeSafe)               | `.jev(key, model)`             | `jev-latest`, `jev-preview` |
-| GPT Luna decisions (OpenAI)  | `.luna(key, model)`            | `gpt-6-luna`                |
-| Google decisions (Gemini)    | `.google(key, model)`          | `gemini-decision-1`         |
-| Clef (Cloudflare Workers AI) | `.clef(key, model, accountId)` | `clef`, `clef-flash`        |
+| Provider                     | Call                           | Models                                    |
+| ---------------------------- | ------------------------------ | ----------------------------------------- |
+| Jev (TypeSafe)               | `.jev(key, model)`             | `jev-latest`, `jev-preview`, `jev-1.14.0` |
+| GPT Luna decisions (OpenAI)  | `.luna(key, model)`            | `gpt-6-luna`                              |
+| Google decisions (Gemini)    | `.google(key, model)`          | `gemini-decision-1`                       |
+| Clef (Cloudflare Workers AI) | `.clef(key, model, accountId)` | `clef`, `clef-flash`                      |
 
 Every client exposes the same `run` method, so switching provider is a one-line change.
 
