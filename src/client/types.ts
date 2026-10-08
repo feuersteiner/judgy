@@ -25,5 +25,6 @@ export interface Judgy {
 /** Returned by `createJudgy()`. Each method picks a provider and returns a client. */
 export interface JudgyFactory {
 	jev(key: string, model: string): Judgy;
+	luna(key: string, model: string): Judgy;
 	clef(key: string, model: string, accountId: string): Judgy;
 }

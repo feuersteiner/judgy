@@ -1,5 +1,6 @@
 import { ClefProvider } from '../providers/clef.ts';
 import { JevProvider } from '../providers/jev/index.ts';
+import { LunaProvider } from '../providers/luna/index.ts';
 import { JudgyClient } from './judgy.ts';
 import type { Fetch, JudgyFactory, JudgyOptions } from './types.ts';
 
@@ -9,6 +10,7 @@ export const createJudgy = (options: JudgyOptions = {}): JudgyFactory => {
 	const fetch: Fetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
 	return {
 		jev: (key, model) => new JudgyClient(new JevProvider(key, model, fetch)),
+		luna: (key, model) => new JudgyClient(new LunaProvider(key, model, fetch)),
 		clef: (key, model, accountId) => new JudgyClient(new ClefProvider(key, model, accountId, fetch))
 	};
 };
