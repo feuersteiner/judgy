@@ -26,5 +26,6 @@ export interface Judgy {
 export interface JudgyFactory {
 	jev(key: string, model: string): Judgy;
 	luna(key: string, model: string): Judgy;
+	google(key: string, model: string): Judgy;
 	clef(key: string, model: string, accountId: string): Judgy;
 }

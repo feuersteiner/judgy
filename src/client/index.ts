@@ -1,4 +1,5 @@
 import { ClefProvider } from '../providers/clef.ts';
+import { GoogleProvider } from '../providers/google.ts';
 import { JevProvider } from '../providers/jev/index.ts';
 import { LunaProvider } from '../providers/luna/index.ts';
 import { JudgyClient } from './judgy.ts';
@@ -11,6 +12,7 @@ export const createJudgy = (options: JudgyOptions = {}): JudgyFactory => {
 	return {
 		jev: (key, model) => new JudgyClient(new JevProvider(key, model, fetch)),
 		luna: (key, model) => new JudgyClient(new LunaProvider(key, model, fetch)),
+		google: (key, model) => new JudgyClient(new GoogleProvider(key, model, fetch)),
 		clef: (key, model, accountId) => new JudgyClient(new ClefProvider(key, model, accountId, fetch))
 	};
 };
