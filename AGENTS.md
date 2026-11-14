@@ -12,6 +12,11 @@ Read [README.md](README.md) for the public API before changing behavior.
 
 The pre-commit hook formats staged files, then runs `lint` and `check`. The pre-push hook runs `test`.
 
+## Providers
+
+- Each provider follows its official API reference, linked from its class in `src/providers/`. Read that reference before changing a request or response mapping.
+- Jev, Clef and Gemini use the System One format, which TypeSafe defined for Jev. Its mapping lives in `src/providers/jev/`, and Clef and Gemini import it from there. GPT Luna has its own mapping in `src/providers/luna/`.
+
 ## TypeScript layout
 
 - Define object shapes with `interface` in the `types.ts` beside the code that uses them. Keep type aliases there too.
