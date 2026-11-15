@@ -9,6 +9,7 @@ Read [README.md](README.md) for the public API before changing behavior.
 - `bun run format`: format every file with Prettier.
 - `bun run check`: type-check with `tsc --noEmit`, tests included.
 - `bun run test`: run the tests with a fake `fetch`. They never call a provider.
+- `bun run build`: emit JavaScript and declarations to `dist/`. `prepack` runs it.
 
 The pre-commit hook formats staged files, then runs `lint` and `check`. The pre-push hook runs `test`.
 

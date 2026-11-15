@@ -16,7 +16,17 @@
 	],
 	"license": "MIT",
 	"type": "module",
+	"sideEffects": false,
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
 	"files": [
+		"dist",
 		"README.md",
 		"LICENSE"
 	],
@@ -34,6 +44,8 @@
 	},
 	"scripts": {
 		"prepare": "lefthook install",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json",
+		"prepack": "bun run build",
 		"check": "tsc --noEmit",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
