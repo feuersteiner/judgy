@@ -40,6 +40,7 @@ export const errorMessage = (body: unknown): string | undefined => {
 	const { error, detail, errors } = body;
 	if (isObject(error) && typeof error.message === 'string') return error.message; // OpenAI, Gemini
 	if (typeof detail === 'string') return detail; // TypeSafe 400
+	if (isObject(detail) && typeof detail.message === 'string') return detail.message; // TypeSafe 401
 	if (detail !== undefined) return JSON.stringify(detail); // TypeSafe 422
 	if (Array.isArray(errors) && errors.length > 0) return JSON.stringify(errors); // Cloudflare
 	return undefined;
