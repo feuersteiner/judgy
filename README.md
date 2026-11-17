@@ -140,7 +140,8 @@ Questions in one run are independent. Each sees the context, never another quest
 `run` does not reject when a provider fails. The failure comes back as the answer.
 
 - If the request fails, every answer has `ok: false` and the same `error`.
-- If the provider declines one question, only that answer fails.
+- If the provider declines one question, only that answer fails. Of the four, only GPT Luna declines single questions.
+- If one answer comes back malformed, only that answer fails.
 
 `run` throws only for mistakes in your code. Ids must be unique within a run; a duplicate throws a `JudgyError` before any request is sent.
 
