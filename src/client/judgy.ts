@@ -32,7 +32,8 @@ export class JudgyClient implements Judgy {
 		questions: Qs
 	): Promise<AnswersOf<Qs>>;
 	async run(context: Context, input: AnyQuestion | readonly AnyQuestion[]): Promise<unknown> {
-		const questions = isList(input) ? input : [input];
+		// A copy, so reordering the caller's array mid-flight can't move answers between questions.
+		const questions = isList(input) ? [...input] : [input];
 		checkQuestions(questions);
 		const answers = await this.#provider.run(context, questions);
 		return isList(input) ? answers : answers[input.id];

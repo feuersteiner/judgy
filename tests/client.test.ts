@@ -19,6 +19,17 @@ test('one question resolves to its answer, several to a record by id', async () 
 	expect(answers.other).toMatchObject({ ok: true, value: true, probability: 0.8 });
 });
 
+test('reordering the array after run() starts cannot swap answers', async () => {
+	const fetch = fakeFetch(Response.json({ answers: { q0: noul(0.9), q1: noul(0.1) } }));
+	const questions = [fraud, { ...fraud, id: 'other' as const }];
+	const pending = createJudgy({ fetch }).jev('key', 'jev-latest').run(ctx, questions);
+	questions.reverse();
+	const answers = await pending;
+
+	expect(answers.fraud).toMatchObject({ value: true });
+	expect(answers.other).toMatchObject({ value: false });
+});
+
 test('duplicate ids and empty runs throw before any request', async () => {
 	const fetch = fakeFetch();
 	const judgy = createJudgy({ fetch }).jev('key', 'jev-latest');
