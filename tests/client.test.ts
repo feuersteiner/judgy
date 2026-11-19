@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test';
 import { context, createJudgy, JudgyError } from '../src/index.ts';
 import { action, fakeFetch, fraud, urgency } from './providers/fake.ts';
-import type { Fetch } from '../src/index.ts';
+import type { BoolAnswer, Fetch } from '../src/index.ts';
 
 const ctx = context().text('The mug arrived cracked.');
 const noul = (noul: number) => ({ type: 'noul', noul });
@@ -59,8 +59,10 @@ test('a 200 response that is not JSON fails every answer', async () => {
 });
 
 test('answers are typed from the questions', async () => {
-	const fetch = fakeFetch(new Response('{}'));
-	const answers = await createJudgy({ fetch }).jev('key', 'jev-latest').run(ctx, [action, fraud]);
+	const fetch = fakeFetch(new Response('{}'), new Response('{}'));
+	const judgy = createJudgy({ fetch }).jev('key', 'jev-latest');
+	const answers = await judgy.run(ctx, [action, fraud]);
+	const some = await judgy.run(ctx, [action, fraud].slice(0, 1));
 
 	if (answers.action.ok) {
 		const value: 'approve' | 'reject' = answers.action.value;
@@ -69,4 +71,7 @@ test('answers are typed from the questions', async () => {
 	if (answers.fraud.ok) expect<boolean>(answers.fraud.value).toBeBoolean();
 	// @ts-expect-error: urgency was not asked
 	expect(answers.urgency).toBeUndefined();
+	// @ts-expect-error: an array that isn't a literal may leave any id out
+	const missing: BoolAnswer = some.fraud;
+	expect(missing).toBeUndefined();
 });

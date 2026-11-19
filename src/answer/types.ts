@@ -41,7 +41,15 @@ export type AnswerOf<Q extends AnyQuestion> =
 				? ScoreAnswer
 				: never;
 
-/** Answers for several questions, keyed by each question's id. */
-export type AnswersOf<Qs extends readonly AnyQuestion[]> = {
+/** Answers keyed by each question's id. */
+export type AnswerRecord<Qs extends readonly AnyQuestion[]> = {
 	readonly [Q in Qs[number] as Q['id']]: AnswerOf<Q>;
 };
+
+/**
+ * Answers for several questions. A literal list or tuple fixes which ids come back.
+ * Any other array may hold only some of its possible questions, so each key is optional.
+ */
+export type AnswersOf<Qs extends readonly AnyQuestion[]> = number extends Qs['length']
+	? Partial<AnswerRecord<Qs>>
+	: AnswerRecord<Qs>;

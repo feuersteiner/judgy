@@ -133,6 +133,8 @@ if (answers.fraud.ok) answers.fraud.value; // boolean
 if (answers.urgency.ok) answers.urgency.value; // number, 0 to 2 here
 ```
 
+When the array isn't written out as a literal, TypeScript can't know which ids it holds, so every key in the result is optional.
+
 Questions in one run are independent. Each sees the context, never another question's answer. All of them travel in a single request.
 
 ### Failures
