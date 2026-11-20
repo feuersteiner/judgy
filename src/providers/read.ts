@@ -26,6 +26,14 @@ export const probability = (value: unknown, label: string): number => {
 	return number;
 };
 
+/** A score is a level index from 0 to the top level, possibly between two levels. */
+export const scoreValue = (value: unknown, levels: number): number => {
+	const score = finite(value, 'score');
+	if (score < 0 || score > levels - 1)
+		throw new JudgyError(`Expected the score to be between 0 and ${levels - 1}, got ${score}.`);
+	return score;
+};
+
 /** The chosen option, checked against the options the question offered. */
 export const option = (value: unknown, options: readonly string[]): string => {
 	if (typeof value !== 'string' || !options.includes(value))

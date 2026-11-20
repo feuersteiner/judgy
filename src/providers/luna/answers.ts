@@ -1,6 +1,6 @@
 import { settle } from '../../answer/index.ts';
 import { JudgyError } from '../../errors.ts';
-import { isObject, list, object, option, probability, finite } from '../read.ts';
+import { isObject, list, object, option, probability, scoreValue } from '../read.ts';
 import type { Answer } from '../../answer/types.ts';
 import type { AnyQuestion } from '../../question/types.ts';
 import type { Json } from '../types.ts';
@@ -39,7 +39,7 @@ const read = (question: AnyQuestion, raw: Json): Answer => {
 			expectType(raw, 'score');
 			return {
 				ok: true,
-				value: finite(raw.score, 'score'),
+				value: scoreValue(raw.score, question.levels.length),
 				confidence: probability(raw.confidence, 'confidence'),
 				probabilities: question.levels.map((_, level) => probabilityOf(raw, level)),
 				raw

@@ -42,7 +42,8 @@ test('reads choice and score answers, and fails only a malformed one', async () 
 		confidence: 0.6,
 		probabilities: { approve: 0.8, reject: 0.2 }
 	};
-	const score = { type: 'score', score: 2.5, confidence: 0.5, probabilities: { 0: 0.5 } };
+	const probabilities = { 0: 0.2, 1: 0.3, 2: 0.5 };
+	const score = { type: 'score', score: 42, confidence: 0.5, probabilities };
 	const fetch = fakeFetch(Response.json({ answers: { q0: choice, q1: score } }));
 	const answers = await createJudgy({ fetch }).jev('key', 'jev-latest').run(ctx, [action, urgency]);
 
@@ -53,5 +54,8 @@ test('reads choice and score answers, and fails only a malformed one', async () 
 		probabilities: { approve: 0.8, reject: 0.2 },
 		raw: choice
 	});
-	expect(answers.urgency.ok).toBe(false);
+	expect(answers.urgency).toMatchObject({
+		ok: false,
+		error: { message: expect.stringContaining('between 0 and 2') }
+	});
 });
