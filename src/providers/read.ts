@@ -34,6 +34,17 @@ export const scoreValue = (value: unknown, levels: number): number => {
 	return score;
 };
 
+/**
+ * Probabilities must sum to 1. Providers round each one, often to two decimals,
+ * so every value may be off by half a percent on top of a small base tolerance.
+ */
+export const distribution = <T extends readonly number[]>(values: T): T => {
+	const total = values.reduce((sum, value) => sum + value, 0);
+	if (Math.abs(total - 1) > 0.01 + values.length * 0.005)
+		throw new JudgyError(`Expected the probabilities to sum to 1, got ${total}.`);
+	return values;
+};
+
 /** The chosen option, checked against the options the question offered. */
 export const option = (value: unknown, options: readonly string[]): string => {
 	if (typeof value !== 'string' || !options.includes(value))

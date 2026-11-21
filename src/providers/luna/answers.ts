@@ -1,6 +1,6 @@
 import { settle } from '../../answer/index.ts';
 import { JudgyError } from '../../errors.ts';
-import { isObject, list, object, option, probability, scoreValue } from '../read.ts';
+import { distribution, isObject, list, object, option, probability, scoreValue } from '../read.ts';
 import type { Answer } from '../../answer/types.ts';
 import type { AnyQuestion } from '../../question/types.ts';
 import type { Json } from '../types.ts';
@@ -24,6 +24,7 @@ const read = (question: AnyQuestion, raw: Json): Answer => {
 			const yes = question.criteria
 				? probabilityOf(raw, true)
 				: probability(raw.probability, 'probability');
+			if (question.criteria) distribution([yes, probabilityOf(raw, false)]);
 			return { ok: true, value: yes >= 0.5, probability: yes, raw };
 		}
 		case 'choice': {
@@ -31,6 +32,7 @@ const read = (question: AnyQuestion, raw: Json): Answer => {
 			const probabilities = Object.fromEntries(
 				question.options.map((name) => [name, probabilityOf(raw, name)])
 			);
+			distribution(Object.values(probabilities));
 			const value = option(raw.choice, question.options);
 			const confidence = probability(raw.confidence, 'confidence');
 			return { ok: true, value, confidence, probabilities, raw };
@@ -41,7 +43,7 @@ const read = (question: AnyQuestion, raw: Json): Answer => {
 				ok: true,
 				value: scoreValue(raw.score, question.levels.length),
 				confidence: probability(raw.confidence, 'confidence'),
-				probabilities: question.levels.map((_, level) => probabilityOf(raw, level)),
+				probabilities: distribution(question.levels.map((_, level) => probabilityOf(raw, level))),
 				raw
 			};
 	}

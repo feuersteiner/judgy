@@ -59,3 +59,19 @@ test('reads choice and score answers, and fails only a malformed one', async () 
 		error: { message: expect.stringContaining('between 0 and 2') }
 	});
 });
+
+test('fails a choice whose probabilities do not sum to 1', async () => {
+	const choice = {
+		type: 'choice',
+		choice: 'approve',
+		confidence: 1,
+		probabilities: { approve: 1, reject: 1 }
+	};
+	const fetch = fakeFetch(Response.json({ answers: { q0: choice } }));
+	const answer = await createJudgy({ fetch }).jev('key', 'jev-latest').run(ctx, action);
+
+	expect(answer).toMatchObject({
+		ok: false,
+		error: { message: expect.stringContaining('sum to 1') }
+	});
+});

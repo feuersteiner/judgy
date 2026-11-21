@@ -1,6 +1,6 @@
 import { settle } from '../../answer/index.ts';
 import { JudgyError } from '../../errors.ts';
-import { object, option, probability, scoreValue } from '../read.ts';
+import { distribution, object, option, probability, scoreValue } from '../read.ts';
 import { wireKey, wireTypes } from './questions.ts';
 import type { Answer } from '../../answer/types.ts';
 import type { AnyQuestion } from '../../question/types.ts';
@@ -17,6 +17,7 @@ const read = (question: AnyQuestion, raw: Json): Answer => {
 			const probabilities = Object.fromEntries(
 				question.options.map((name) => [name, probability(given[name], name)])
 			);
+			distribution(Object.values(probabilities));
 			return {
 				ok: true,
 				value: option(raw.choice, question.options),
@@ -31,8 +32,8 @@ const read = (question: AnyQuestion, raw: Json): Answer => {
 				ok: true,
 				value: scoreValue(raw.score, question.levels.length),
 				confidence: probability(raw.confidence, 'confidence'),
-				probabilities: question.levels.map((_, level) =>
-					probability(given[String(level)], `level ${level}`)
+				probabilities: distribution(
+					question.levels.map((_, level) => probability(given[String(level)], `level ${level}`))
 				),
 				raw
 			};
