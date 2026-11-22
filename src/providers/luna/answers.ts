@@ -5,12 +5,18 @@ import type { Answer } from '../../answer/types.ts';
 import type { AnyQuestion } from '../../question/types.ts';
 import type { Json } from '../types.ts';
 
-/** Finds the probability OpenAI gave one value, from a `[{ value, probability }]` list. */
+/** The one item matching `match`, so a missing or repeated item fails instead of guessing. */
+const only = (items: readonly Json[], match: (item: Json) => boolean, label: string): Json => {
+	const found = items.filter(match);
+	if (found.length !== 1) throw new JudgyError(`Expected one ${label}, got ${found.length}.`);
+	return object(found[0], label);
+};
+
+/** The probability OpenAI gave one value, from a `[{ value, probability }]` list. */
 const probabilityOf = (raw: Json, value: string | number | boolean): number => {
-	const entry = list(raw.probabilities, 'probabilities').find(
-		(item) => isObject(item) && item.value === value
-	);
-	return probability(isObject(entry) ? entry.probability : undefined, JSON.stringify(value));
+	const entries = list(raw.probabilities, 'probabilities').filter(isObject);
+	const label = `probability for ${JSON.stringify(value)}`;
+	return probability(only(entries, (entry) => entry.value === value, label).probability, label);
 };
 
 const expectType = (raw: Json, type: string): void => {
@@ -49,13 +55,18 @@ const read = (question: AnyQuestion, raw: Json): Answer => {
 	}
 };
 
-/** Answers come back in question order. A refusal fails only its own question. */
+/**
+ * Answers are matched by the name they echo, so one missing answer can't shift the others.
+ * A refusal fails only its own question.
+ */
 export const lunaAnswers = (body: unknown, questions: readonly AnyQuestion[]) => {
-	const answers = list(object(body, 'the response').answers, 'answers');
-	return settle(questions, (question, index) => {
-		const raw = object(answers[index], `the answer to "${question.id}"`);
-		if (raw.name !== question.id)
-			throw new JudgyError(`Expected the answer to "${question.id}" at position ${index}.`);
+	const answers = list(object(body, 'the response').answers, 'answers').filter(isObject);
+	return settle(questions, (question) => {
+		const raw = only(
+			answers,
+			(answer) => answer.name === question.id,
+			`answer to "${question.id}"`
+		);
 		if (raw.type === 'refusal') throw new JudgyError(`luna declined to answer "${question.id}".`);
 		return read(question, raw);
 	});

@@ -47,15 +47,15 @@ test('sends images as data URLs inside one user message', async () => {
 	]);
 });
 
-test('reads answers in order, and a refusal fails only its question', async () => {
+test('matches answers by name, and a refusal or a missing answer fails only its question', async () => {
 	const truth = [true, false].map((value, index) => ({ value, probability: [0.3, 0.7][index] }));
 	const levels = [0.1, 0.2, 0.7].map((probability, value) => ({ value, label: '', probability }));
 	const answers = [
+		{ type: 'score', name: 'urgency', score: 1.6, confidence: 0.5, probabilities: levels },
 		{ type: 'refusal', name: 'damaged' },
-		{ type: 'choice', name: 'fraud', choice: false, confidence: 0.4, probabilities: truth },
-		{ type: 'score', name: 'urgency', score: 1.6, confidence: 0.5, probabilities: levels }
+		{ type: 'choice', name: 'fraud', choice: false, confidence: 0.4, probabilities: truth }
 	];
-	const asked = [damaged, fraud, urgency] as const;
+	const asked = [damaged, fraud, urgency, action] as const;
 	const result = await luna(fakeFetch(Response.json({ answers }))).run(ctx, asked);
 
 	expect(result.damaged).toMatchObject({
@@ -63,4 +63,8 @@ test('reads answers in order, and a refusal fails only its question', async () =
 	});
 	expect(result.fraud).toMatchObject({ ok: true, value: false, probability: 0.3 });
 	expect(result.urgency).toMatchObject({ ok: true, value: 1.6, probabilities: [0.1, 0.2, 0.7] });
+	expect(result.action).toMatchObject({
+		ok: false,
+		error: { message: expect.stringContaining('got 0') }
+	});
 });
