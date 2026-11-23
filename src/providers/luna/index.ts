@@ -9,6 +9,7 @@ import type { ProviderRequest } from '../types.ts';
 /** GPT Luna decisions, on the OpenAI Decisions API: https://developers.openai.com/api/docs/guides/decisions */
 export class LunaProvider extends Provider {
 	override readonly name = 'luna';
+	override readonly maxQuestions = 400;
 
 	protected override buildRequest(
 		context: Context,

@@ -23,6 +23,7 @@ const input = ({ parts }: Context): unknown => {
 /** Google decisions, on the Gemini Decisions API: https://ai.google.dev/gemini-api/docs/decisions */
 export class GoogleProvider extends Provider {
 	override readonly name = 'google';
+	override readonly maxQuestions = 1000;
 
 	protected override buildRequest(
 		context: Context,

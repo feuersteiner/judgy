@@ -21,6 +21,7 @@ const maxImages = 4;
  */
 export class ClefProvider extends Provider {
 	override readonly name = 'clef';
+	override readonly maxQuestions = 64;
 
 	/** Cloudflare account id, part of the request URL. */
 	protected readonly accountId: string;

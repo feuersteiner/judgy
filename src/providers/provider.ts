@@ -28,6 +28,9 @@ export abstract class Provider {
 	/** Short provider name, used in error messages. */
 	abstract readonly name: string;
 
+	/** The most questions one request may carry. `run` throws past it, before sending. */
+	readonly maxQuestions: number = Infinity;
+
 	protected readonly key: string;
 	protected readonly model: string;
 	protected readonly fetch: Fetch;

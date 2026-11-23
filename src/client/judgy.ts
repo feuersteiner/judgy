@@ -9,8 +9,12 @@ const isList = (input: AnyQuestion | readonly AnyQuestion[]): input is readonly 
 	Array.isArray(input);
 
 /** Mistakes in the caller's code throw before any request is sent. */
-const checkQuestions = (questions: readonly AnyQuestion[]): void => {
+const checkQuestions = (questions: readonly AnyQuestion[], provider: Provider): void => {
 	if (questions.length === 0) throw new JudgyError('run() needs at least one question.');
+	if (questions.length > provider.maxQuestions)
+		throw new JudgyError(
+			`${provider.name} takes at most ${provider.maxQuestions} questions per run, got ${questions.length}.`
+		);
 	const seen = new Set<string>();
 	for (const { id } of questions) {
 		if (seen.has(id))
@@ -34,7 +38,7 @@ export class JudgyClient implements Judgy {
 	async run(context: Context, input: AnyQuestion | readonly AnyQuestion[]): Promise<unknown> {
 		// A copy, so reordering the caller's array mid-flight can't move answers between questions.
 		const questions = isList(input) ? [...input] : [input];
-		checkQuestions(questions);
+		checkQuestions(questions, this.#provider);
 		const answers = await this.#provider.run(context, questions);
 		return isList(input) ? answers : answers[input.id];
 	}

@@ -145,7 +145,7 @@ Questions in one run are independent. Each sees the context, never another quest
 - If the provider declines one question, only that answer fails. Of the four, only GPT Luna declines single questions.
 - If one answer comes back malformed, only that answer fails.
 
-`run` throws only for mistakes in your code. Ids must be unique within a run; a duplicate throws a `JudgyError` before any request is sent.
+`run` throws only for mistakes in your code, always before any request is sent. Ids must be unique within a run, and a run can't hold more questions than its provider takes: 64 for Clef, 400 for GPT Luna and 1,000 for Google. Either mistake throws a `JudgyError`.
 
 ## Types
 

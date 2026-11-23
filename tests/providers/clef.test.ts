@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
-import { context, createJudgy } from '../../src/index.ts';
+import { context, createJudgy, question } from '../../src/index.ts';
 import { action, fakeFetch, png, sent } from './fake.ts';
 
 test('sends a Workers AI request and leaves out images past the fourth', async () => {
@@ -37,4 +37,13 @@ test('fails every answer when the envelope reports a failure', async () => {
 
 	expect(answer.ok).toBe(false);
 	expect(answer).toMatchObject({ error: { message: expect.stringContaining('No such model') } });
+});
+
+test('throws before sending more than 64 questions', async () => {
+	const fetch = fakeFetch();
+	const many = Array.from({ length: 65 }, (_, index) => question(`q${index}`).ask('Q?').bool());
+	const run = createJudgy({ fetch }).clef('key', 'clef', 'acct').run(context().text('Hi.'), many);
+
+	await expect(run).rejects.toThrow('at most 64 questions');
+	expect(fetch).not.toHaveBeenCalled();
 });
