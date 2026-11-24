@@ -106,7 +106,7 @@ const urgency = question('urgency')
 | `.choice(criteria)` | 2 to 255 options, each with a description   | one of the options                        |
 | `.score(levels)`    | 2 to 10 level descriptions, lowest first    | level number from 0, can fall between two |
 
-Criteria are optional for `bool` and `choice`. `.bool()` works on its own, and `.choice("approve", "reject", "escalate")` takes bare option names.
+Option names have no surrounding spaces and at most 128 characters, the strictest rule among the providers, so a question works on all of them. Criteria are optional for `bool` and `choice`. `.bool()` works on its own, and `.choice("approve", "reject", "escalate")` takes bare option names.
 
 ## Run
 

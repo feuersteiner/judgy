@@ -34,6 +34,8 @@ test('enforces the README limits', () => {
 	expect(() => ask().choice('same', 'same')).toThrow('unique');
 	expect(() => ask().score(['Only.'])).toThrow(JudgyError);
 	expect(() => ask().score(Array(11).fill('Level.'))).toThrow('2 to 10');
+	expect(() => ask().choice(' approve', 'reject')).toThrow('surrounding spaces');
+	expect(() => ask().choice('x'.repeat(129), 'reject')).toThrow('128 characters');
 	expect(() => question('').ask('Prompt?')).toThrow(JudgyError);
 	expect(() => question('q').ask(' ')).toThrow(JudgyError);
 });

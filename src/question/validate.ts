@@ -15,9 +15,18 @@ const checkCount = (items: readonly unknown[], min: number, max: number, label: 
 		fail(`${label} needs ${min} to ${max} entries, got ${items.length}.`);
 };
 
+/** Option names follow the strictest provider rule (Gemini) so a question works on every provider. */
+const checkOption = (value: unknown): string => {
+	const option = checkText(value, 'Each choice option');
+	if (option !== option.trim() || option.length > 128)
+		fail(`Choice option "${option}" must have no surrounding spaces and at most 128 characters.`);
+	return option;
+};
+
+// Array.from visits every position, including holes that map() would skip.
 export const checkOptions = (options: readonly unknown[]): string[] => {
 	checkCount(options, 2, 255, 'A choice question');
-	const checked = options.map((option) => checkText(option, 'Each choice option'));
+	const checked = Array.from(options, checkOption);
 	if (new Set(checked).size !== checked.length) fail('Choice options must be unique.');
 	return checked;
 };
