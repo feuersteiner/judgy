@@ -34,7 +34,7 @@ export const checkOptions = (options: readonly unknown[]): string[] => {
 export const checkLevels = (levels: readonly unknown[]): string[] => {
 	if (!Array.isArray(levels)) fail('A score question needs an array of levels.');
 	checkCount(levels, 2, 10, 'A score question');
-	return levels.map((level) => checkText(level, 'Each score level'));
+	return Array.from(levels, (level) => checkText(level, 'Each score level'));
 };
 
 /** Descriptions are optional, but when given they must be strings. */
