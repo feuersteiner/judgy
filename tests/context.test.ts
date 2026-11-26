@@ -24,5 +24,6 @@ test('is immutable', () => {
 test('rejects anything but PNG or JPEG data, and empty text', () => {
 	expect(() => context().image('R0lGODlhAQABAAAAACw=')).toThrow(JudgyError);
 	expect(() => context().image('data:image/png;base64,iVBORw0KGgo')).toThrow(JudgyError);
+	expect(() => context().image('/9j/!!!!')).toThrow(JudgyError);
 	expect(() => context().text('')).toThrow(JudgyError);
 });
