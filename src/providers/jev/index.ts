@@ -1,3 +1,4 @@
+import { fitImages } from '../../context/image.ts';
 import { object } from '../read.ts';
 import { Provider } from '../provider.ts';
 import { systemOneAnswers } from './answers.ts';
@@ -21,7 +22,9 @@ export class JevProvider extends Provider {
 		questions: readonly AnyQuestion[]
 	): ProviderRequest {
 		const assets: Record<string, unknown> = {};
-		const state = context.parts.map((part) => {
+		// TypeSafe rejects images over 16 MiB, and with them the whole request.
+		const { parts } = fitImages(context, { bytes: 16 * 1024 * 1024 }, this.name);
+		const state = parts.map((part) => {
 			if (part.type === 'text') return part.text;
 			const reference = crypto.randomUUID();
 			assets[reference] = { type: 'image', format: part.format, data_base64: part.base64 };

@@ -18,6 +18,13 @@ export interface Context {
 	readonly parts: readonly ContextPart[];
 }
 
+/** A provider's documented image limits. Sizes are decoded bytes. */
+export interface ImageLimits {
+	readonly count?: number;
+	readonly bytes?: number;
+	readonly totalBytes?: number;
+}
+
 /** Returned by `context()`. It is itself a `Context`, so it goes straight into `run`. */
 export interface ContextBuilder extends Context {
 	text(text: string): ContextBuilder;

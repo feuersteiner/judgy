@@ -77,7 +77,12 @@ const ctx = context().text(ticket).image(photoBase64);
 
 Images are base64 strings, PNG or JPEG. judgy reads the format from the data, so there is nothing else to pass.
 
-All four providers accept images. If the chosen provider or model can't take one, judgy logs a `console.error`, leaves the image out and still runs the questions. Clef takes at most four images per request and sees them before the text. TypeSafe still calls Jev's image support a preview, and judgy opts in for you.
+All four providers accept images. When an image goes past a provider's documented count or size limit, judgy logs a `console.error`, leaves that image out and still runs the questions with the rest of the context:
+
+- Clef: at most four images, 4 MiB each and 8 MiB in all. It sees them before the text.
+- Jev: at most 16 MiB per image. TypeSafe still calls image support a preview, and judgy opts in for you.
+
+judgy can't know every model's rules in advance. A provider that rejects an image for another reason, such as its pixel dimensions, fails the whole request.
 
 ## Questions
 

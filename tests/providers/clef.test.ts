@@ -39,6 +39,18 @@ test('fails every answer when the envelope reports a failure', async () => {
 	expect(answer).toMatchObject({ error: { message: expect.stringContaining('No such model') } });
 });
 
+test('leaves out an image over 4 MiB and keeps the rest of the context', async () => {
+	const error = spyOn(console, 'error').mockImplementation(() => {});
+	const big = png + 'A'.repeat(5_592_408 - png.length); // just over 4 MiB once decoded
+	const fetch = fakeFetch(new Response('{}'));
+	const ctx = context().text('Hi.').image(big).image(png);
+	await createJudgy({ fetch }).clef('key', 'clef', 'acct').run(ctx, action);
+
+	expect(sent(fetch).body.images).toEqual([`data:image/png;base64,${png}`]);
+	expect(error).toHaveBeenCalledTimes(1);
+	error.mockRestore();
+});
+
 test('throws before sending more than 64 questions', async () => {
 	const fetch = fakeFetch();
 	const many = Array.from({ length: 65 }, (_, index) => question(`q${index}`).ask('Q?').bool());
