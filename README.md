@@ -185,17 +185,21 @@ interface Failed {
 	readonly error: JudgyError;
 }
 
-type BoolAnswer =
-	| (Ok<boolean> & { readonly probability: number }) // probability of true
-	| Failed;
+interface BoolOk extends Ok<boolean> {
+	readonly probability: number; // probability of true
+}
+interface ChoiceOk<O extends string> extends Ok<O> {
+	readonly confidence: number;
+	readonly probabilities: Readonly<Record<O, number>>;
+}
+interface ScoreOk extends Ok<number> {
+	readonly confidence: number;
+	readonly probabilities: readonly number[]; // one per level
+}
 
-type ChoiceAnswer<O extends string> =
-	| (Ok<O> & { readonly confidence: number; readonly probabilities: Readonly<Record<O, number>> })
-	| Failed;
-
-type ScoreAnswer =
-	| (Ok<number> & { readonly confidence: number; readonly probabilities: readonly number[] }) // one per level
-	| Failed;
+type BoolAnswer = BoolOk | Failed;
+type ChoiceAnswer<O extends string> = ChoiceOk<O> | Failed;
+type ScoreAnswer = ScoreOk | Failed;
 
 type Answer = BoolAnswer | ChoiceAnswer<string> | ScoreAnswer;
 ```

@@ -17,17 +17,25 @@ export interface Failed {
 	readonly error: JudgyError;
 }
 
-export type BoolAnswer =
-	| (Ok<boolean> & { readonly probability: number }) // probability of true
-	| Failed;
+export interface BoolOk extends Ok<boolean> {
+	readonly probability: number; // probability of true
+}
 
-export type ChoiceAnswer<O extends string> =
-	| (Ok<O> & { readonly confidence: number; readonly probabilities: Readonly<Record<O, number>> })
-	| Failed;
+export interface ChoiceOk<O extends string> extends Ok<O> {
+	readonly confidence: number;
+	readonly probabilities: Readonly<Record<O, number>>;
+}
 
-export type ScoreAnswer =
-	| (Ok<number> & { readonly confidence: number; readonly probabilities: readonly number[] }) // one per level
-	| Failed;
+export interface ScoreOk extends Ok<number> {
+	readonly confidence: number;
+	readonly probabilities: readonly number[]; // one per level
+}
+
+export type BoolAnswer = BoolOk | Failed;
+
+export type ChoiceAnswer<O extends string> = ChoiceOk<O> | Failed;
+
+export type ScoreAnswer = ScoreOk | Failed;
 
 export type Answer = BoolAnswer | ChoiceAnswer<string> | ScoreAnswer;
 
