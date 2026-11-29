@@ -28,7 +28,10 @@ npm install judgy
 ```ts
 import { createJudgy, context, question } from 'judgy';
 
-const judgy = createJudgy().jev(process.env.JEV_API_KEY, '<model>');
+const key = process.env.TYPESAFE_AI_API_KEY;
+if (!key) throw new Error('Set TYPESAFE_AI_API_KEY to your TypeSafe API key.');
+
+const judgy = createJudgy().jev(key, 'jev-latest');
 
 const ctx = context().text('Refund request: the item arrived broken.');
 const fraud = question('fraud').ask('Does this look fraudulent?').bool();
