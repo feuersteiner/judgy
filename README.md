@@ -5,8 +5,6 @@ A tiny, zero-dependency router for System 1 decision models. Quick to judge, by 
 [![npm](https://img.shields.io/npm/v/judgy?logo=npm)](https://www.npmjs.com/package/judgy)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-> **Placeholder release.** This version reserves the name and ships no code yet. The API below is the spec for the first working release.
-
 ## What it is
 
 System 1 models are fast, decision-focused models: they pick, classify and decide instead of generating text. Every provider ships its own SDK and request shape, so you end up rewriting the same glue code for each one.
@@ -209,7 +207,7 @@ type Answer = BoolAnswer | ChoiceAnswer<string> | ScoreAnswer;
 
 ## Status
 
-`0.0.1` is a name reservation. Watch or star the [GitHub repository](https://github.com/feuersteiner/judgy) to follow progress.
+`0.1.0` is the first working release. The API may still change before `1.0`. Watch or star the [GitHub repository](https://github.com/feuersteiner/judgy) to follow progress.
 
 ## License
 

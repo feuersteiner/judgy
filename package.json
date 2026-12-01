@@ -1,6 +1,6 @@
 {
 	"name": "judgy",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"description": "A tiny, zero-dependency router for System 1 decision models. Declare once, call any provider. Not for generative LLMs.",
 	"keywords": [
 		"judgy",
