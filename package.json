@@ -1,7 +1,7 @@
 {
 	"name": "judgy",
-	"version": "0.1.0",
-	"description": "A tiny, zero-dependency router for System 1 decision models. Declare once, call any provider. Not for generative LLMs.",
+	"version": "0.1.1",
+	"description": "A tiny, zero-dependency router for System 1 decision models.",
 	"keywords": [
 		"judgy",
 		"judge",
@@ -12,7 +12,7 @@
 		"router",
 		"model-router",
 		"typescript",
-		"tree-shakable"
+		"jev"
 	],
 	"license": "MIT",
 	"type": "module",
