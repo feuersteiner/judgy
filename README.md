@@ -2,6 +2,10 @@
 
 A tiny, zero-dependency router for System 1 decision models.
 
+[![npm](https://img.shields.io/npm/v/judgy?logo=npm)](https://www.npmjs.com/package/judgy)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/kESK4bgEPW)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 ```sh
 npm install judgy
 ```
