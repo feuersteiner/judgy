@@ -6,9 +6,8 @@
 		"rewriteRelativeImportExtensions": true,
 		"rootDir": "src",
 		"outDir": "dist",
-		"allowJs": false,
 		"lib": ["ESNext", "DOM"],
 		"types": []
 	},
-	"include": ["src"]
+	"files": ["src/index.ts", "src/docs.ts"]
 }
