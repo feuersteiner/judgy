@@ -1,6 +1,6 @@
 # 💅 judgy
 
-A tiny, zero-dependency router for System 1 decision models.
+Lodash for System One: array functions where the predicate is a sentence.
 
 [![npm](https://img.shields.io/npm/v/judgy?logo=npm)](https://www.npmjs.com/package/judgy)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/kESK4bgEPW)
@@ -13,32 +13,16 @@ npm install judgy
 ## Run
 
 ```ts
-import { context, createJudgy, question } from 'judgy';
+import { Judgy } from 'judgy';
 
-const judgy = createJudgy().jev(process.env.TYPESAFE_AI_API_KEY ?? '', 'jev-latest');
+const provider = { name: 'my-model', answer: async () => ({ answers: {} }) };
 
-const ticket = context().text('The mug arrived with a big crack. I need a replacement by Friday.');
-
-const answers = await judgy.run(ticket, [
-	question('damaged').ask('Does the customer report a damaged item?').bool(),
-	question('action').ask('What should we do?').choice('approve', 'reject', 'escalate'),
-	question('urgency').ask('How urgent is this?').score(['This week.', 'Today.', 'Within the hour.'])
-]);
-
-if (answers.damaged.ok) answers.damaged.value; // boolean
-if (answers.action.ok) answers.action.value; // 'approve' | 'reject' | 'escalate'
-if (answers.urgency.ok) answers.urgency.value; // 0 to 2
+const judgy = new Judgy(provider, { yes: 0.7, no: 0.3 });
 ```
 
-## Providers
-
-```ts
-createJudgy().jev(key, 'jev-latest'); // Jev, by TypeSafe
-createJudgy().luna(key, 'gpt-6-luna'); // GPT Luna decisions, by OpenAI
-createJudgy().google(key, 'gemini-decision-1'); // Gemini decisions, by Google
-createJudgy().clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
-```
+- A provider is a plain object: a `name` and an `answer` function.
+- `yes` and `no` are the two thresholds. Between them is unsure.
 
 ## License
 
-[MIT](LICENSE).
+MIT
