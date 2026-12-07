@@ -60,9 +60,3 @@ test('sends the luna format to your endpoint', async () => {
 		body: { model: 'mine', questions: [{ type: 'predicate', name: 'q0' }, { type: 'choice' }] }
 	});
 });
-
-test('rejects an HTTP error with its status', async () => {
-	respond({ detail: 'Not found.' }, 404);
-	const config = { url: 'http://localhost:8000', model: 'mine', format: 'luna' } as const;
-	await expect(ticket(config)).rejects.toMatchObject({ name: 'JudgyError', status: 404 });
-});

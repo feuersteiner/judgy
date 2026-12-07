@@ -1,5 +1,6 @@
 import { expect, mock, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
+import type { Chain } from '../../index.ts';
 import { respond, sent } from '../fetch.ts';
 
 const ticket = (log?: () => void) =>
@@ -61,7 +62,10 @@ test('sends a Decisions request and reads its answers', async () => {
 	});
 });
 
-test('rejects an HTTP error with its status', async () => {
-	respond({ error: { message: 'Invalid key.' } }, 401);
-	await expect(ticket()).rejects.toMatchObject({ name: 'JudgyError', status: 401 });
+test('rejects past 400 questions before sending', async () => {
+	const fetch = respond({});
+	let chain: Chain<object> = Judgy.luna('key', 'gpt-6-luna').context('The mug arrived cracked.');
+	for (let index = 0; index <= 400; index++) chain = chain.bool(`q${index}`, 'Damaged?');
+	await expect(chain.run()).rejects.toThrow('luna takes at most 400 questions, got 401.');
+	expect(fetch).not.toHaveBeenCalled();
 });

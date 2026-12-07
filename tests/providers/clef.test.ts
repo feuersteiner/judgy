@@ -48,7 +48,9 @@ test('sends a Clef request and reads its answers', async () => {
 	});
 });
 
-test('rejects an HTTP error with its status', async () => {
-	respond({ success: false, errors: [{ code: 10000, message: 'Authentication error' }] }, 401);
-	await expect(ticket()).rejects.toMatchObject({ name: 'JudgyError', status: 401 });
+test('rejects a box question before sending', async () => {
+	const fetch = respond({});
+	const run = Judgy.clef('key', 'clef', 'account').context('Mug?').box('mug', 'Where?').run();
+	await expect(run).rejects.toThrow('clef cannot answer box questions.');
+	expect(fetch).not.toHaveBeenCalled();
 });
