@@ -26,6 +26,7 @@ test('sends the context and every question in one request on run', async () => {
 	const provider = fake();
 	const ticket = new Judgy(provider)
 		.context('The mug arrived cracked.')
+		.text('It was a gift.')
 		.image('aGk=')
 		.bool('damaged', 'Does the customer report a damaged item?')
 		.choice('action', 'What should we do?', ['approve', 'reject'])
@@ -38,6 +39,7 @@ test('sends the context and every question in one request on run', async () => {
 	expect(provider.answer).toHaveBeenCalledWith(
 		[
 			{ type: 'text', text: 'The mug arrived cracked.' },
+			{ type: 'text', text: 'It was a gift.' },
 			{ type: 'image', base64: 'aGk=' }
 		],
 		{
