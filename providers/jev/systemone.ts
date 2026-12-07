@@ -28,8 +28,8 @@ export const systemone = (model: string): Format<SystemOneReply> => ({
 			}
 		};
 	},
-	reply: (json, asked, name) => ({
-		answers: answers(json.answers, asked, name),
+	reply: (json, asked) => ({
+		answers: answers(json.answers, asked),
 		tokens: json.usage && json.usage.input_tokens + json.usage.output_tokens
 	})
 });

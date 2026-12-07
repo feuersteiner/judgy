@@ -23,10 +23,10 @@ export const google = (key: string, model: string) =>
 			request: (context, asked) => ({
 				body: { model, input: context.map(input), questions: questions(asked, '') }
 			}),
-			reply: (json, asked, name) => {
+			reply: (json, asked) => {
 				const blocked = json.prompt_feedback?.block_reason;
 				if (blocked) throw new JudgyError(`google blocked the input: ${blocked}.`);
-				return { answers: answers(json.answers, asked, name), tokens: json.usage?.total_tokens };
+				return { answers: answers(json.answers, asked), tokens: json.usage?.total_tokens };
 			}
 		}
 	);

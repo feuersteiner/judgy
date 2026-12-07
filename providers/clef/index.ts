@@ -30,7 +30,7 @@ export const clef = (key: string, model: string, accountId: string) => {
 					}
 				};
 			},
-			reply: (json, asked, name) => reply(json.result, asked, name)
+			reply: (json, asked) => reply(json.result, asked)
 		}
 	);
 };

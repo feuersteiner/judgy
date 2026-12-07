@@ -19,7 +19,7 @@ export interface Wire {
 
 export interface Format<J> {
 	readonly request: (context: readonly Part[], questions: Questions) => Wire;
-	readonly reply: (json: J, questions: Questions, name: string) => Reply;
+	readonly reply: (json: J, questions: Questions) => Reply;
 }
 
 export interface Endpoint {

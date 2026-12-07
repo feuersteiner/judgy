@@ -22,6 +22,6 @@ export const provider = <J>(
 				`${name} responded with HTTP ${response.status}: ${await response.text()}`,
 				{ status: response.status }
 			);
-		return format.reply((await response.json()) as J, questions, name);
+		return format.reply((await response.json()) as J, questions);
 	}
 });
