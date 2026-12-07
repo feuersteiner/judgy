@@ -1,24 +1,24 @@
-export interface TextPart {
+export interface TextInputContext {
 	readonly type: 'text';
 	readonly text: string;
 }
 
-export interface ImagePart {
+export interface ImageInputContext {
 	readonly type: 'image';
 	readonly base64: string;
 }
 
-export type Part = TextPart | ImagePart;
+export type InputContext = TextInputContext | ImageInputContext;
 
 export interface BoolQuestion {
 	readonly kind: 'bool';
 	readonly prompt: string;
 }
 
-export interface ChoiceQuestion<O extends string = string> {
+export interface ChoiceQuestion<Option extends string = string> {
 	readonly kind: 'choice';
 	readonly prompt: string;
-	readonly options: readonly O[];
+	readonly options: Readonly<Record<Option, string>>;
 }
 
 export interface ScoreQuestion {
@@ -34,13 +34,17 @@ export interface BoxQuestion {
 
 export type Question = BoolQuestion | ChoiceQuestion | ScoreQuestion | BoxQuestion;
 
-export interface Answer<T> {
-	readonly value: T;
+export interface Answer<Value> {
+	readonly value: Value;
 	readonly probability: number;
 }
 
-export interface ChoiceAnswer<O extends string = string> extends Answer<O> {
-	readonly probabilities: Readonly<Record<O, number>>;
+export interface ChoiceAnswer<Option extends string = string> extends Answer<Option> {
+	readonly probabilities: Readonly<Record<Option, number>>;
+}
+
+export interface Refusal {
+	readonly refused: string;
 }
 
 export interface Box {
@@ -64,7 +68,7 @@ export interface Chain<A> {
 	readonly choice: <K extends string, O extends string>(
 		key: K,
 		prompt: string,
-		options: readonly O[]
+		options: Readonly<Record<O, string>>
 	) => Chain<A & Record<K, ChoiceAnswer<O>>>;
 	/** Asks for one of the levels, lowest first, answered under `key`. */
 	readonly score: <K extends string>(

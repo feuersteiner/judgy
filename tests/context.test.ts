@@ -10,6 +10,8 @@ const reply = {
 	tokens: 12
 } as const;
 
+const options = { approve: 'Refund the order.', reject: '' };
+
 const fake = (...failures: Error[]) => {
 	const answer = mock<Provider['answer']>(async () => reply);
 	for (const failure of failures) answer.mockRejectedValueOnce(failure);
@@ -29,7 +31,7 @@ test('sends the context and every question in one request on run', async () => {
 		.text('It was a gift.')
 		.image('aGk=')
 		.bool('damaged', 'Does the customer report a damaged item?')
-		.choice('action', 'What should we do?', ['approve', 'reject'])
+		.choice('action', 'What should we do?', options)
 		.score('urgency', 'How urgent is it?', ['low', 'high'])
 		.box('mug', 'Where is the mug?');
 	expect(provider.answer).not.toHaveBeenCalled();
@@ -44,7 +46,7 @@ test('sends the context and every question in one request on run', async () => {
 		],
 		{
 			damaged: { kind: 'bool', prompt: 'Does the customer report a damaged item?' },
-			action: { kind: 'choice', prompt: 'What should we do?', options: ['approve', 'reject'] },
+			action: { kind: 'choice', prompt: 'What should we do?', options },
 			urgency: { kind: 'score', prompt: 'How urgent is it?', levels: ['low', 'high'] },
 			mug: { kind: 'box', prompt: 'Where is the mug?' }
 		}

@@ -6,7 +6,7 @@ export const bool = (prompt: string): BoolQuestion => ({ kind: 'bool', prompt })
 /** A question whose answer is one of the options. */
 export const choice = <O extends string>(
 	prompt: string,
-	options: readonly O[]
+	options: Readonly<Record<O, string>>
 ): ChoiceQuestion<O> => ({ kind: 'choice', prompt, options });
 
 /** A question whose answer is one of the levels, lowest first. */

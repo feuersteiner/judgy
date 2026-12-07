@@ -1,11 +1,11 @@
 import { ask } from '../requests/index.ts';
 import type { Client } from '../requests/types.ts';
 import { bool, box, choice, score } from './kinds.ts';
-import type { Chain, Part, Question } from './types.ts';
+import type { Chain, InputContext, Question } from './types.ts';
 
 const chain = <A>(
 	client: Client,
-	parts: readonly Part[],
+	parts: readonly InputContext[],
 	questions: Readonly<Record<string, Question>>
 ): Chain<A> => {
 	const add = <B>(key: string, question: Question) =>
