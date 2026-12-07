@@ -19,7 +19,7 @@ export const fake = () => ({
 	}))
 });
 
-export const reply = (answer: (question: Question, index: number) => Answer<unknown>) => ({
+export const answering = (answer: (question: Question, index: number) => Answer<unknown>) => ({
 	name: 'fake',
 	answer: mock<Provider['answer']>(async (_, questions) => ({
 		answers: Object.fromEntries(

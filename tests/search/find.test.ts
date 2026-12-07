@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import { reply, tickets } from '../fake.ts';
+import { answering, tickets } from '../fake.ts';
 
 const third = (fits: number) =>
-	reply((question) =>
+	answering((question) =>
 		question.kind === 'choice'
 			? { value: Object.keys(question.options)[2], probability: 0.9 }
 			: { value: fits >= 0.5, probability: fits }

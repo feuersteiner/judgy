@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import { fake, reply, tickets } from '../fake.ts';
+import { fake, answering, tickets } from '../fake.ts';
 
 test('sorts the items by the criterion, best first', async () => {
 	expect(await new Judgy(fake()).rank(tickets, 'The customer is unhappy.')).toEqual([
@@ -12,7 +12,7 @@ test('sorts the items by the criterion, best first', async () => {
 
 test('sorts the options against one text, most fitting first', async () => {
 	const probabilities = { billing: 0.02, damage: 0.9, delay: 0.08 };
-	const provider = reply(() => ({ value: 'damage', probability: 0.9, probabilities }));
+	const provider = answering(() => ({ value: 'damage', probability: 0.9, probabilities }));
 	const judgy = new Judgy(provider);
 	expect(await judgy.rank(tickets.t1, { billing: '', damage: '', delay: '' })).toEqual([
 		'damage',

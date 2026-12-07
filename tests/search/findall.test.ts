@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import { reply, tickets } from '../fake.ts';
+import { answering, tickets } from '../fake.ts';
 
 const fits = (...chances: number[]) =>
-	reply((_, at) => ({ value: chances[at]! >= 0.5, probability: chances[at]! }));
+	answering((_, at) => ({ value: chances[at]! >= 0.5, probability: chances[at]! }));
 
 test('keeps every item that fits, best first, in one request', async () => {
 	const provider = fits(0.8, 0.1, 0.95);
