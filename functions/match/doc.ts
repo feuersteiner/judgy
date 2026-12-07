@@ -5,7 +5,7 @@ export default {
 	signature: 'match(a, b, as?)',
 	summary: 'Rates two texts as same, related or different. `as` defines same.',
 	returns:
-		"`{ value: 'same' | 'related' | 'different', probability: number }`. `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.",
+		"`{ value: 'same' | 'related' | 'different', probability: number }`, or the refusal. `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.",
 	examples: [
 		{
 			code: "await judgy.match('Acme Inc., 12 Main St', 'ACME Incorporated, Main Street 12', 'the same company');",
