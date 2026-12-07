@@ -32,7 +32,7 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - `yes` (0.7) and `no` (0.3) are the two thresholds. `no` must be below `yes`.
 - `.text()` and `.image(base64)` add context. `.score()` and `.box()` ask too.
 - Nothing is sent before `run()`. All questions travel in one request.
-- Failures are retried twice, except a 4xx other than 429, then reject with a `JudgyError`.
+- Network errors, 429 and 5xx are retried twice. Failures reject with a `JudgyError`.
 
 ## Providers
 
