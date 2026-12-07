@@ -2,7 +2,7 @@ import { expect, mock, test } from 'bun:test';
 import { Judgy, JudgyError } from '../index.ts';
 import type { LogEntry, Provider } from '../index.ts';
 
-const reply = {
+const response = {
 	answers: {
 		damaged: { value: true, probability: 0.97 },
 		action: { value: 'approve', probability: 0.93, probabilities: { approve: 0.93, reject: 0.07 } }
@@ -13,7 +13,7 @@ const reply = {
 const options = { approve: 'Refund the order.', reject: '' };
 
 const fake = (...failures: Error[]) => {
-	const answer = mock<Provider['answer']>(async () => reply);
+	const answer = mock<Provider['answer']>(async () => response);
 	for (const failure of failures) answer.mockRejectedValueOnce(failure);
 	return { name: 'fake', answer };
 };
@@ -36,7 +36,7 @@ test('sends the context and every question in one request on run', async () => {
 		.box('mug', 'Where is the mug?');
 	expect(provider.answer).not.toHaveBeenCalled();
 	const { damaged, action } = await ticket.run();
-	expect({ damaged, action }).toEqual(reply.answers);
+	expect({ damaged, action }).toEqual(response.answers);
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 	expect(provider.answer).toHaveBeenCalledWith(
 		[
@@ -53,12 +53,12 @@ test('sends the context and every question in one request on run', async () => {
 	);
 });
 
-test('retries twice and logs the one reply, even if log throws', async () => {
+test('retries twice and logs the one response, even if log throws', async () => {
 	const provider = fake(new JudgyError('busy', { status: 429 }), new Error('offline'));
 	const log = mock<(entry: LogEntry) => void>(() => {
 		throw new Error('log');
 	});
-	expect(await judge(provider, log)).toEqual(reply.answers);
+	expect(await judge(provider, log)).toEqual(response.answers);
 	expect(provider.answer).toHaveBeenCalledTimes(3);
 	expect(log.mock.calls).toEqual([
 		[{ provider: 'fake', questions: 1, tokens: 12, duration: expect.any(Number) }]
