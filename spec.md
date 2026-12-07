@@ -288,8 +288,8 @@ One step per pull request, each with its tests and its `doc.ts`:
 
 1. **Skeleton:** the layout, the build without `src`, the `Judgy` class, the provider interface, the
    `Doc` type and `docs.ts`.
-2. **Providers:** port Jev, Luna, Gemini and Clef, then add `custom`.
-3. **Questions:** the context chain with `bool`, `choice`, `score` and `box`.
+2. **Questions:** the context chain with `bool`, `choice`, `score` and `box`.
+3. **Providers:** port Jev, Luna, Gemini and Clef, then add `custom`.
 4. **`map`, `filter`, `some`, `every`.**
 5. **`find`, `findAll`, both `rank` forms.**
 6. **`tag`, `match`.**
