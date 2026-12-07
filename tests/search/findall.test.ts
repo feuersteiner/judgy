@@ -1,17 +1,9 @@
-import { expect, mock, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import type { Provider } from '../../index.ts';
-import { tickets } from '../fake.ts';
+import { reply, tickets } from '../fake.ts';
 
-const fits = (...chances: number[]) => {
-	const answers = chances.map((probability) => ({ value: probability >= 0.5, probability }));
-	return {
-		name: 'fake',
-		answer: mock<Provider['answer']>(async (_, questions) => ({
-			answers: Object.fromEntries(Object.keys(questions).map((key, at) => [key, answers[at]!]))
-		}))
-	};
-};
+const fits = (...chances: number[]) =>
+	reply((_, at) => ({ value: chances[at]! >= 0.5, probability: chances[at]! }));
 
 test('keeps every item that fits, best first, in one request', async () => {
 	const provider = fits(0.8, 0.1, 0.95);

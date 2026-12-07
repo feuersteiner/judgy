@@ -1,20 +1,13 @@
-import { expect, mock, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import type { Provider, Question } from '../../index.ts';
-import { tickets } from '../fake.ts';
+import { reply, tickets } from '../fake.ts';
 
-const third = (fits: number) => {
-	const answer = (question: Question) =>
+const third = (fits: number) =>
+	reply((question) =>
 		question.kind === 'choice'
 			? { value: question.options[2], probability: 0.9 }
-			: { value: fits >= 0.5, probability: fits };
-	return {
-		name: 'fake',
-		answer: mock<Provider['answer']>(async (_, questions) => ({
-			answers: Object.fromEntries(Object.entries(questions).map(([key, q]) => [key, answer(q)]))
-		}))
-	};
-};
+			: { value: fits >= 0.5, probability: fits }
+	);
 
 test('picks the item that fits best, in one request', async () => {
 	const provider = third(0.92);
