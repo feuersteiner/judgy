@@ -9,5 +9,5 @@
 		"lib": ["ESNext", "DOM"],
 		"types": []
 	},
-	"files": ["src/index.ts", "src/docs.ts"]
+	"files": ["src/index.ts", "src/types.ts"]
 }
