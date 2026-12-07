@@ -1,7 +1,7 @@
 {
 	"name": "judgy",
 	"version": "0.1.1",
-	"description": "A tiny, zero-dependency router for System 1 decision models.",
+	"description": "Lodash for System One: array functions where the predicate is a sentence.",
 	"keywords": [
 		"judgy",
 		"judge",
@@ -17,12 +17,15 @@
 	"license": "MIT",
 	"type": "module",
 	"sideEffects": false,
-	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
+		},
+		"./docs": {
+			"types": "./dist/docs.d.ts",
+			"default": "./dist/docs.js"
 		}
 	},
 	"files": [
@@ -30,6 +33,9 @@
 		"README.md",
 		"LICENSE"
 	],
+	"engines": {
+		"node": ">=22"
+	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/feuersteiner/judgy.git"
