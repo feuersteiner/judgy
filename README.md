@@ -45,6 +45,7 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - rank(text, options): Ranks options against one text. One Choice, sorted by probability.
 - tag(text, tags): Says which tags apply, one yes/no per tag, all in one request.
 - match(a, b, as?): Rates two texts as same, related or different. `as` defines same.
+- cite(text, statement, { against, by }?): Finds the exact passage that proves the statement.
 
 ## Providers
 
