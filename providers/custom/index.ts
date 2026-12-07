@@ -7,5 +7,5 @@ export const custom = ({ url, model, key, headers, format }: CustomConfig) => {
 	const auth = key !== undefined && { Authorization: `Bearer ${key}` };
 	const endpoint = { name: 'custom', url, headers: { ...auth, ...headers } };
 	if (format === 'luna') return provider(endpoint, decisions(model));
-	return provider({ ...endpoint, box: true }, systemone(model));
+	return provider(endpoint, systemone(model));
 };
