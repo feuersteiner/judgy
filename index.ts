@@ -1,7 +1,11 @@
 import { JudgyError } from './errors.ts';
 import { every } from './functions/every/index.ts';
 import { filter } from './functions/filter/index.ts';
+import { findAll } from './functions/find-all/index.ts';
+import { find } from './functions/find/index.ts';
 import { map } from './functions/map/index.ts';
+import { rank } from './functions/rank/index.ts';
+import type { Rank } from './functions/rank/types.ts';
 import { some } from './functions/some/index.ts';
 import { clef } from './providers/clef/index.ts';
 import { custom } from './providers/custom/index.ts';
@@ -56,6 +60,16 @@ export class Judgy {
 
 	/** Whether the predicate is `yes` for every item. */
 	every = (items: Items, predicate: string) => every(this.client, items, predicate);
+
+	/** The item that fits the description best, as `[key, text]`, or `undefined`. One request. */
+	find = (items: Items, description: string) => find(this.client, items, description);
+
+	/** Every item that fits the description, as pairs, best first. One request. */
+	findAll = (items: Items, description: string) => findAll(this.client, items, description);
+
+	/** Sorts the items by the criterion, or the options against the text, best first. */
+	rank = ((first: Items | string, second: string | readonly string[]) =>
+		rank(this.client, first, second)) as Rank;
 }
 
 export { JudgyError };
