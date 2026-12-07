@@ -6,7 +6,7 @@ export const jev = (key: string, model: string) =>
 		{
 			name: 'jev',
 			url: 'https://api.typesafe.ai/v1/systemone',
-			headers: { Authorization: `Bearer ${key}` },
+			headers: { Authorization: `Bearer ${key}`, 'TypeSafe-Danger-Zone-Images': 'true' },
 			box: true
 		},
 		systemone(model)

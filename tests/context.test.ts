@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
 import { Judgy, JudgyError } from '../index.ts';
-import type { Provider } from '../index.ts';
+import type { LogEntry, Provider } from '../index.ts';
 
 const reply = {
 	answers: {
@@ -16,7 +16,7 @@ const fake = (...failures: Error[]) => {
 	return { name: 'fake', answer };
 };
 
-const judge = (provider: Provider, log?: () => void) =>
+const judge = (provider: Provider, log?: (entry: LogEntry) => void) =>
 	new Judgy(provider, { log })
 		.context('The mug arrived cracked.')
 		.bool('damaged', 'Damaged?')
@@ -26,6 +26,7 @@ test('sends the context and every question in one request on run', async () => {
 	const provider = fake();
 	const ticket = new Judgy(provider)
 		.context('The mug arrived cracked.')
+		.text('It was a gift.')
 		.image('aGk=')
 		.bool('damaged', 'Does the customer report a damaged item?')
 		.choice('action', 'What should we do?', ['approve', 'reject'])
@@ -38,6 +39,7 @@ test('sends the context and every question in one request on run', async () => {
 	expect(provider.answer).toHaveBeenCalledWith(
 		[
 			{ type: 'text', text: 'The mug arrived cracked.' },
+			{ type: 'text', text: 'It was a gift.' },
 			{ type: 'image', base64: 'aGk=' }
 		],
 		{
@@ -49,18 +51,16 @@ test('sends the context and every question in one request on run', async () => {
 	);
 });
 
-test('retries twice and logs the one reply', async () => {
+test('retries twice and logs the one reply, even if log throws', async () => {
 	const provider = fake(new JudgyError('busy', { status: 429 }), new Error('offline'));
-	const log = mock();
+	const log = mock<(entry: LogEntry) => void>(() => {
+		throw new Error('log');
+	});
 	expect(await judge(provider, log)).toEqual(reply.answers);
 	expect(provider.answer).toHaveBeenCalledTimes(3);
-	expect(log).toHaveBeenCalledTimes(1);
-	expect(log).toHaveBeenCalledWith({
-		provider: 'fake',
-		questions: 1,
-		tokens: 12,
-		duration: expect.any(Number)
-	});
+	expect(log.mock.calls).toEqual([
+		[{ provider: 'fake', questions: 1, tokens: 12, duration: expect.any(Number) }]
+	]);
 });
 
 test('rejects with a JudgyError after three failures', async () => {

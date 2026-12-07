@@ -12,5 +12,5 @@ export interface LunaAnswer {
 
 export interface LunaReply {
 	readonly answers: readonly LunaAnswer[];
-	readonly usage?: { readonly total_tokens: number };
+	readonly usage?: { readonly input_tokens: number };
 }

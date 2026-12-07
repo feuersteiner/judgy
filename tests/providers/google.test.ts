@@ -1,17 +1,8 @@
-import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
+import { respond, sent } from '../fetch.ts';
 
 const jpeg = '/9j/4AAQSkZJRg==';
-
-const respond = (body: unknown, status = 200) =>
-	spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(body, { status }));
-
-const sent = (fetch: ReturnType<typeof respond>) => {
-	const [url, init] = fetch.mock.calls[0] ?? [];
-	return { url, headers: init?.headers, body: JSON.parse(`${init?.body}`) };
-};
-
-afterEach(() => mock.restore());
 
 const ticket = (log?: () => void) =>
 	Judgy.google('key', 'gemini-decision-1', { log })
@@ -58,7 +49,7 @@ test('sends a Gemini Decisions request and reads its answers', async () => {
 	});
 });
 
-test('rejects an HTTP error with its status', async () => {
-	respond({ error: { code: 400, message: 'API key not valid.' } }, 400);
-	await expect(ticket()).rejects.toMatchObject({ name: 'JudgyError', status: 400 });
+test('rejects a blocked input with its reason', async () => {
+	respond({ answers: {}, prompt_feedback: { block_reason: 'safety' } });
+	await expect(ticket()).rejects.toThrow('google blocked the input: safety.');
 });

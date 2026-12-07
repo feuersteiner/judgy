@@ -11,16 +11,12 @@ const read = (question: Question, raw: SystemOneAnswer): Answer<unknown> => {
 	return pick(question, raw.probabilities);
 };
 
-export const answers = (
-	wire: Readonly<Record<string, SystemOneAnswer>>,
-	asked: Questions,
-	name: string
-) =>
+export const answers = (wire: Readonly<Record<string, SystemOneAnswer>>, asked: Questions) =>
 	Object.fromEntries(
 		Object.entries(asked).map(([key, question], index) => {
 			const raw = wire[`q${index}`];
 			if (raw?.type !== types[question.kind])
-				throw new JudgyError(`${name} sent no ${question.kind} answer to "${key}".`);
+				throw new JudgyError(`No ${question.kind} answer to "${key}".`);
 			return [key, read(question, raw)];
 		})
 	);
