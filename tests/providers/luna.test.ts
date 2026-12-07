@@ -7,7 +7,7 @@ const ticket = (log?: () => void) =>
 	Judgy.luna('key', 'gpt-6-luna', { log })
 		.context('The mug arrived cracked.')
 		.bool('damaged', 'Damaged?')
-		.choice('action', 'Action?', ['approve', 'reject'])
+		.choice('action', 'Action?', { approve: 'Refund the order.', reject: '' })
 		.score('urgency', 'Urgency?', ['low', 'high'])
 		.run();
 
@@ -49,7 +49,7 @@ test('sends a Decisions request and reads its answers', async () => {
 					type: 'choice',
 					name: 'q1',
 					instructions: 'Action?',
-					choices: choices.map(({ value }) => ({ value }))
+					choices: [{ value: 'approve', description: 'Refund the order.' }, { value: 'reject' }]
 				},
 				{
 					type: 'score',

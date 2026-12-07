@@ -20,7 +20,7 @@ const judgy = Judgy.jev(key, 'jev-latest', { yes: 0.7, no: 0.3 });
 const { damaged, action } = await judgy
 	.context(ticket)
 	.bool('damaged', 'Does the customer report a damaged item?')
-	.choice('action', 'What should we do?', ['approve', 'reject', 'escalate'])
+	.choice('action', 'What should we do?', { approve: 'Refund it.', reject: '', escalate: '' })
 	.run();
 
 damaged; // { value: true, probability: 0.97 }

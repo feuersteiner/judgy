@@ -5,7 +5,9 @@ export const pick = (
 	given: Readonly<Record<string, number>>
 ) => {
 	const names =
-		question.kind === 'choice' ? question.options : question.levels.map((_, level) => `${level}`);
+		question.kind === 'choice'
+			? Object.keys(question.options)
+			: question.levels.map((_, level) => `${level}`);
 	const chances = names.map((name) => given[name] ?? 0);
 	const index = chances.indexOf(Math.max(...chances));
 	const probability = chances[index] ?? 0;

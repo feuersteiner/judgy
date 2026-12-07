@@ -2,7 +2,7 @@ import { JudgyError } from '../../errors.ts';
 import type {
 	Answer,
 	ChoiceQuestion,
-	Part,
+	InputContext,
 	Question,
 	ScoreQuestion
 } from '../../questions/types.ts';
@@ -13,7 +13,7 @@ import type { LunaAnswer, LunaReply } from './types.ts';
 
 const types = { bool: 'predicate', choice: 'choice', score: 'score', box: 'box' } as const;
 
-const content = (part: Part) =>
+const content = (part: InputContext) =>
 	part.type === 'text'
 		? { type: 'input_text', text: part.text }
 		: {
@@ -24,7 +24,13 @@ const content = (part: Part) =>
 const question = (question: Question, index: number) => {
 	const base = { type: types[question.kind], name: `q${index}`, instructions: question.prompt };
 	if (question.kind === 'choice')
-		return { ...base, choices: question.options.map((value) => ({ value })) };
+		return {
+			...base,
+			choices: Object.entries(question.options).map(([value, description]) => ({
+				value,
+				...(description && { description })
+			}))
+		};
 	if (question.kind === 'score')
 		return { ...base, levels: question.levels.map((label) => ({ label })) };
 	return base;
