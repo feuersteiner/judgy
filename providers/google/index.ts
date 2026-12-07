@@ -1,0 +1,30 @@
+import type { Part } from '../../questions/types.ts';
+import { imageFormat } from '../image.ts';
+import { answers } from '../jev/answers.ts';
+import { questions } from '../jev/questions.ts';
+import { provider } from '../provider.ts';
+import type { GeminiReply } from './types.ts';
+
+const input = (part: Part, index: number, context: readonly Part[]) =>
+	part.type === 'text'
+		? { type: 'text', text: context[index - 1]?.type === 'text' ? `\n\n${part.text}` : part.text }
+		: { type: 'image', data: part.base64, mime_type: `image/${imageFormat(part.base64)}` };
+
+export const google = (key: string, model: string) =>
+	provider<GeminiReply>(
+		{
+			name: 'google',
+			url: 'https://generativelanguage.googleapis.com/v1beta/decisions',
+			headers: { 'x-goog-api-key': key },
+			limit: 1000
+		},
+		{
+			request: (context, asked) => ({
+				body: { model, input: context.map(input), questions: questions(asked) }
+			}),
+			reply: (json, asked, name) => ({
+				answers: answers(json.answers, asked, name),
+				tokens: json.usage.total_tokens
+			})
+		}
+	);
