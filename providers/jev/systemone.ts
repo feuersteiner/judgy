@@ -17,19 +17,15 @@ export const systemone = (model: string): Format<SystemOneReply> => ({
 			};
 			return placeholder;
 		});
-		const images = Object.keys(assets).length > 0;
 		return {
-			headers: images ? { 'TypeSafe-Danger-Zone-Images': 'true' } : undefined,
-			body: {
-				model,
-				state: state.length === 1 ? state[0] : state,
-				questions: questions(asked),
-				...(images && { assets })
-			}
+			model,
+			state: state.length === 1 ? state[0] : state,
+			questions: questions(asked),
+			...(Object.keys(assets).length > 0 && { assets })
 		};
 	},
-	reply: (json, asked, name) => ({
-		answers: answers(json.answers, asked, name),
+	reply: (json, asked) => ({
+		answers: answers(json.answers, asked),
 		tokens: json.usage && json.usage.input_tokens + json.usage.output_tokens
 	})
 });

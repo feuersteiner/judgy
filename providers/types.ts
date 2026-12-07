@@ -12,14 +12,9 @@ export interface Provider {
 	readonly answer: (context: readonly Part[], questions: Questions) => Promise<Reply>;
 }
 
-export interface Wire {
-	readonly body: unknown;
-	readonly headers?: Readonly<Record<string, string>>;
-}
-
 export interface Format<J> {
-	readonly request: (context: readonly Part[], questions: Questions) => Wire;
-	readonly reply: (json: J, questions: Questions, name: string) => Reply;
+	readonly request: (context: readonly Part[], questions: Questions) => unknown;
+	readonly reply: (json: J, questions: Questions) => Reply;
 }
 
 export interface Endpoint {

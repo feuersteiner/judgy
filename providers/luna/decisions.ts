@@ -39,20 +39,18 @@ const read = (question: Question, raw: LunaAnswer): Answer<unknown> => {
 
 export const decisions = (model: string): Format<LunaReply> => ({
 	request: (context, asked) => ({
-		body: {
-			model,
-			input: [{ role: 'user', content: context.map(content) }],
-			questions: Object.values(asked).map(question)
-		}
+		model,
+		input: [{ role: 'user', content: context.map(content) }],
+		questions: Object.values(asked).map(question)
 	}),
-	reply: (json, asked, name) => {
+	reply: (json, asked) => {
 		const byName = Object.fromEntries(json.answers.map((answer) => [answer.name, answer]));
 		const answers = Object.entries(asked).map(([key, question], index) => {
 			const raw = byName[`q${index}`];
 			if (raw?.type !== types[question.kind])
-				throw new JudgyError(`${name} sent no ${question.kind} answer to "${key}".`);
+				throw new JudgyError(`No ${question.kind} answer to "${key}".`);
 			return [key, read(question, raw)];
 		});
-		return { answers: Object.fromEntries(answers), tokens: json.usage?.total_tokens };
+		return { answers: Object.fromEntries(answers), tokens: json.usage?.input_tokens };
 	}
 });

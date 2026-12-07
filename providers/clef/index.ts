@@ -22,15 +22,13 @@ export const clef = (key: string, model: string, accountId: string) => {
 						: []
 				);
 				return {
-					body: {
-						model,
-						state: texts.length === 1 ? texts[0] : texts,
-						questions: questions(asked),
-						...(images.length > 0 && { images })
-					}
+					model,
+					state: texts.length === 1 ? texts[0] : texts,
+					questions: questions(asked),
+					...(images.length > 0 && { images })
 				};
 			},
-			reply: (json, asked, name) => reply(json.result, asked, name)
+			reply: (json, asked) => reply(json.result, asked)
 		}
 	);
 };

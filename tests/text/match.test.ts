@@ -1,13 +1,8 @@
 import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import type { Provider } from '../../index.ts';
+import { reply } from '../fake.ts';
 
-const level = (value: number, probability: number): Provider => ({
-	name: 'fake',
-	answer: async (_, questions) => ({
-		answers: { [Object.keys(questions)[0]!]: { value, probability } }
-	})
-});
+const level = (value: number, probability: number) => reply(() => ({ value, probability }));
 
 test('says two texts are the same', async () => {
 	const judgy = new Judgy(level(2, 0.96));

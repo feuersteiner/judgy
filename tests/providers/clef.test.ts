@@ -1,17 +1,8 @@
-import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
+import { respond, sent } from '../fetch.ts';
 
 const png = 'iVBORw0KGgoAAAANSUhEUg==';
-
-const respond = (body: unknown, status = 200) =>
-	spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(body, { status }));
-
-const sent = (fetch: ReturnType<typeof respond>) => {
-	const [url, init] = fetch.mock.calls[0] ?? [];
-	return { url, headers: init?.headers, body: JSON.parse(`${init?.body}`) };
-};
-
-afterEach(() => mock.restore());
 
 const ticket = (log?: () => void) =>
 	Judgy.clef('key', 'clef', 'account', { log })
@@ -49,7 +40,7 @@ test('sends a Clef request and reads its answers', async () => {
 			state: 'The mug arrived cracked.',
 			questions: {
 				q0: { type: 'noul', instructions: 'Damaged?' },
-				q1: { type: 'choice', instructions: 'Action?', criteria: { approve: '', reject: '' } },
+				q1: { type: 'choice', instructions: 'Action?', criteria: { approve: null, reject: null } },
 				q2: { type: 'score', instructions: 'Urgency?', criteria: ['low', 'high'] }
 			},
 			images: [`data:image/png;base64,${png}`]
@@ -57,7 +48,9 @@ test('sends a Clef request and reads its answers', async () => {
 	});
 });
 
-test('rejects an HTTP error with its status', async () => {
-	respond({ success: false, errors: [{ code: 10000, message: 'Authentication error' }] }, 401);
-	await expect(ticket()).rejects.toMatchObject({ name: 'JudgyError', status: 401 });
+test('rejects a box question before sending', async () => {
+	const fetch = respond({});
+	const run = Judgy.clef('key', 'clef', 'account').context('Mug?').box('mug', 'Where?').run();
+	await expect(run).rejects.toThrow('clef cannot answer box questions.');
+	expect(fetch).not.toHaveBeenCalled();
 });

@@ -1,7 +1,7 @@
 import { bool, choice } from '../../questions/kinds.ts';
 import { ask } from '../../requests/index.ts';
 import type { Client } from '../../requests/types.ts';
-import { list } from '../find/list.ts';
+import { list } from '../../questions/list.ts';
 import type { Citation, Piece } from './types.ts';
 
 const options = 200;
@@ -21,8 +21,8 @@ export const zoom = async (
 ): Promise<Citation | undefined> => {
 	const groups = coarse(pieces);
 	const slices = groups.map((group) => source.slice(group[0]!.start, group.at(-1)!.end));
-	const { ids, context } = list(Object.fromEntries(slices.entries()));
-	const { best, any } = await ask(client, context, {
+	const { ids, text } = list(Object.fromEntries(slices.entries()));
+	const { best, any } = await ask(client, [{ type: 'text', text }], {
 		best: choice(`Which passage would you quote to ${goal}`, Object.keys(ids)),
 		any: bool(`Does any passage ${goal}`)
 	});

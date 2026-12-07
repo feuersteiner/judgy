@@ -1,20 +1,13 @@
-import { expect, mock, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import type { Provider, Question } from '../../index.ts';
-import { tickets } from '../fake.ts';
+import { reply, tickets } from '../fake.ts';
 
-const third = (fits: number) => {
-	const answer = (question: Question) =>
+const third = (fits: number) =>
+	reply((question) =>
 		question.kind === 'choice'
 			? { value: question.options[2], probability: 0.9 }
-			: { value: fits >= 0.5, probability: fits };
-	return {
-		name: 'fake',
-		answer: mock<Provider['answer']>(async (_, questions) => ({
-			answers: Object.fromEntries(Object.entries(questions).map(([key, q]) => [key, answer(q)]))
-		}))
-	};
-};
+			: { value: fits >= 0.5, probability: fits }
+	);
 
 test('picks the item that fits best, in one request', async () => {
 	const provider = third(0.92);
@@ -25,7 +18,10 @@ test('picks the item that fits best, in one request', async () => {
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 });
 
-test('is undefined when no item fits', async () => {
-	const judgy = new Judgy(third(0.04));
+test('is undefined when no item fits, and sends nothing without items', async () => {
+	const provider = third(0.04);
+	const judgy = new Judgy(provider);
 	expect(await judgy.find(tickets, 'A question about an invoice.')).toBeUndefined();
+	expect(await judgy.find({}, 'A question about an invoice.')).toBeUndefined();
+	expect(provider.answer).toHaveBeenCalledTimes(1);
 });

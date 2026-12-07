@@ -23,6 +23,4 @@ export interface Doc {
 
 export type Items = Record<string, string>;
 
-export type Pair = readonly [key: string, text: string];
-
 export type { Citation, CiteOptions } from './functions/cite/types.ts';

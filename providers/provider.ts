@@ -11,17 +11,16 @@ export const provider = <J>(
 		if (kinds.length > limit)
 			throw new JudgyError(`${name} takes at most ${limit} questions, got ${kinds.length}.`);
 		if (!box && kinds.includes('box')) throw new JudgyError(`${name} cannot answer box questions.`);
-		const wire = format.request(context, questions);
 		const response = await fetch(url, {
 			method: 'POST',
-			headers: { 'Content-Type': 'application/json', ...wire.headers, ...headers },
-			body: JSON.stringify(wire.body)
+			headers: { 'Content-Type': 'application/json', ...headers },
+			body: JSON.stringify(format.request(context, questions))
 		});
 		if (!response.ok)
 			throw new JudgyError(
 				`${name} responded with HTTP ${response.status}: ${await response.text()}`,
 				{ status: response.status }
 			);
-		return format.reply((await response.json()) as J, questions, name);
+		return format.reply((await response.json()) as J, questions);
 	}
 });
