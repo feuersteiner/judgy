@@ -1,0 +1,16 @@
+export interface LunaProbability {
+	readonly value: string | number | boolean;
+	readonly probability: number;
+}
+
+export interface LunaAnswer {
+	readonly type: string;
+	readonly name: string;
+	readonly probability: number;
+	readonly probabilities: readonly LunaProbability[];
+}
+
+export interface LunaReply {
+	readonly answers: readonly LunaAnswer[];
+	readonly usage?: { readonly total_tokens: number };
+}
