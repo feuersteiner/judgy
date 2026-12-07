@@ -41,9 +41,9 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - filter(items, predicate): Keeps the items where the predicate is `yes`.
 - some(items, predicate): Tells whether the predicate is `yes` for at least one item.
 - every(items, predicate): Tells whether the predicate is `yes` for all items.
-- find(items, description): Picks the one item that fits best. All items go in one request, so they are compared with each other.
+- find(items, description): Picks the item that fits best, compared with the others in one request.
 - findAll(items, description): Same single request as `find`, but keeps every item that fits.
-- rank(items, criterion): Scores each item against the criterion, then sorts. One request per item, in parallel.
+- rank(items, criterion): Scores each item against the criterion, then sorts. One parallel request per item.
 - rank(text, options): Ranks options against one text. One Choice, sorted by probability.
 
 ## Providers
