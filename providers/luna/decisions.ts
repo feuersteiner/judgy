@@ -53,6 +53,6 @@ export const decisions = (model: string): Format<LunaReply> => ({
 				throw new JudgyError(`${name} sent no ${question.kind} answer to "${key}".`);
 			return [key, read(question, raw)];
 		});
-		return { answers: Object.fromEntries(answers), tokens: json.usage?.total_tokens };
+		return { answers: Object.fromEntries(answers), tokens: json.usage?.input_tokens };
 	}
 });

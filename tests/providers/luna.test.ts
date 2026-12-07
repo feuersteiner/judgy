@@ -34,7 +34,7 @@ test('sends a Decisions request and reads its answers', async () => {
 			{ type: 'choice', name: 'q1', choice: 'approve', probabilities: choices },
 			{ type: 'score', name: 'q2', score: 0.8, probabilities: levels }
 		],
-		usage: { input_tokens: 120, output_tokens: 0, total_tokens: 120 }
+		usage: { input_tokens: 120 }
 	});
 	const log = mock();
 	expect(await ticket(log)).toEqual({
