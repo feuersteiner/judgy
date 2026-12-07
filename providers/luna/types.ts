@@ -10,7 +10,7 @@ export interface LunaAnswer {
 	readonly probabilities: readonly LunaProbability[];
 }
 
-export interface LunaReply {
+export interface LunaResponse {
 	readonly answers: readonly LunaAnswer[];
 	readonly usage?: { readonly input_tokens: number };
 }

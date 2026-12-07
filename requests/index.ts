@@ -1,12 +1,12 @@
 import { JudgyError } from '../errors.ts';
-import type { Part, Question } from '../questions/types.ts';
+import type { InputContext, Question } from '../questions/types.ts';
 import type { Client } from './types.ts';
 
 const attempts = 3;
 
 const send = async (
 	client: Client,
-	context: readonly Part[],
+	context: readonly InputContext[],
 	questions: Readonly<Record<string, Question>>
 ) => {
 	const start = performance.now();
@@ -27,7 +27,7 @@ const transient = (error: unknown) =>
 
 export const ask = async (
 	client: Client,
-	context: readonly Part[],
+	context: readonly InputContext[],
 	questions: Readonly<Record<string, Question>>
 ) => {
 	for (let attempt = 1; ; attempt++)

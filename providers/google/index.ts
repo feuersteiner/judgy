@@ -1,18 +1,17 @@
-import { JudgyError } from '../../errors.ts';
-import type { Part } from '../../questions/types.ts';
+import type { InputContext } from '../../questions/types.ts';
 import { imageFormat } from '../image.ts';
 import { answers } from '../jev/answers.ts';
 import { questions } from '../jev/questions.ts';
 import { provider } from '../provider.ts';
-import type { GeminiReply } from './types.ts';
+import type { GeminiResponse } from './types.ts';
 
-const input = (part: Part, index: number, context: readonly Part[]) =>
+const input = (part: InputContext, index: number, context: readonly InputContext[]) =>
 	part.type === 'text'
 		? { type: 'text', text: context[index - 1]?.type === 'text' ? `\n\n${part.text}` : part.text }
 		: { type: 'image', data: part.base64, mime_type: `image/${imageFormat(part.base64)}` };
 
 export const google = (key: string, model: string) =>
-	provider<GeminiReply>(
+	provider<GeminiResponse>(
 		{
 			name: 'google',
 			url: 'https://generativelanguage.googleapis.com/v1beta/decisions',
@@ -25,9 +24,12 @@ export const google = (key: string, model: string) =>
 				input: context.map(input),
 				questions: questions(asked, '')
 			}),
-			reply: (json, asked) => {
-				const blocked = json.prompt_feedback?.block_reason;
-				if (blocked) throw new JudgyError(`google blocked the input: ${blocked}.`);
+			response: (json, asked) => {
+				const refused = json.prompt_feedback?.block_reason;
+				if (refused)
+					return {
+						answers: Object.fromEntries(Object.keys(asked).map((key) => [key, { refused }]))
+					};
 				return { answers: answers(json.answers, asked), tokens: json.usage?.total_tokens };
 			}
 		}

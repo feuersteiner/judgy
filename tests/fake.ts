@@ -1,5 +1,5 @@
 import { mock } from 'bun:test';
-import type { Answer, Provider, TextPart } from '../index.ts';
+import type { Answer, Provider, TextInputContext } from '../index.ts';
 
 export const tickets = { t1: 'The mug arrived cracked.', t2: 'Love it!', t3: 'Site is down!' };
 
@@ -12,6 +12,6 @@ const unhappy: Record<string, Answer<unknown>> = {
 export const fake = () => ({
 	name: 'fake',
 	answer: mock<Provider['answer']>(async ([part], questions) => ({
-		answers: { [Object.keys(questions)[0]!]: unhappy[(part as TextPart).text]! }
+		answers: { [Object.keys(questions)[0]!]: unhappy[(part as TextInputContext).text]! }
 	}))
 });

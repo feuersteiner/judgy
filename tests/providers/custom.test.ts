@@ -7,7 +7,7 @@ const ticket = (config: CustomConfig) =>
 	Judgy.custom(config)
 		.context('The mug arrived cracked.')
 		.bool('damaged', 'Damaged?')
-		.choice('action', 'Action?', ['approve', 'reject'])
+		.choice('action', 'Action?', { approve: 'Refund the order.', reject: '' })
 		.run();
 
 const answers = {
@@ -34,7 +34,14 @@ test('sends the systemone format to your endpoint, headers last', async () => {
 	expect(sent(fetch)).toMatchObject({
 		url,
 		headers: { 'Content-Type': 'application/json', ...headers },
-		body: { model: 'mine', state: 'The mug arrived cracked.', questions: { q0: { type: 'noul' } } }
+		body: {
+			model: 'mine',
+			state: 'The mug arrived cracked.',
+			questions: {
+				q0: { type: 'noul' },
+				q1: { criteria: { approve: 'Refund the order.', reject: null } }
+			}
+		}
 	});
 });
 

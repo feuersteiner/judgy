@@ -1,24 +1,24 @@
-export interface TextPart {
+export interface TextInputContext {
 	readonly type: 'text';
 	readonly text: string;
 }
 
-export interface ImagePart {
+export interface ImageInputContext {
 	readonly type: 'image';
 	readonly base64: string;
 }
 
-export type Part = TextPart | ImagePart;
+export type InputContext = TextInputContext | ImageInputContext;
 
 export interface BoolQuestion {
 	readonly kind: 'bool';
 	readonly prompt: string;
 }
 
-export interface ChoiceQuestion<O extends string = string> {
+export interface ChoiceQuestion<Option extends string = string> {
 	readonly kind: 'choice';
 	readonly prompt: string;
-	readonly options: readonly O[];
+	readonly options: Readonly<Record<Option, string>>;
 }
 
 export interface ScoreQuestion {
@@ -34,13 +34,17 @@ export interface BoxQuestion {
 
 export type Question = BoolQuestion | ChoiceQuestion | ScoreQuestion | BoxQuestion;
 
-export interface Answer<T> {
-	readonly value: T;
+export interface Answer<Value> {
+	readonly value: Value;
 	readonly probability: number;
 }
 
-export interface ChoiceAnswer<O extends string = string> extends Answer<O> {
-	readonly probabilities: Readonly<Record<O, number>>;
+export interface ChoiceAnswer<Option extends string = string> extends Answer<Option> {
+	readonly probabilities: Readonly<Record<Option, number>>;
+}
+
+export interface Refusal {
+	readonly refused: string;
 }
 
 export interface Box {
@@ -50,39 +54,33 @@ export interface Box {
 	readonly right: number;
 }
 
-export type AnswerOf<Q extends Question> =
-	Q extends ChoiceQuestion<infer O extends string>
-		? ChoiceAnswer<O>
-		: Q extends BoolQuestion
-			? Answer<boolean>
-			: Q extends ScoreQuestion
-				? Answer<number>
-				: Answer<Box>;
-
-export interface Chain<A> {
+export interface Chain<Answers> {
 	/** Adds a text part to the context. */
-	readonly text: (text: string) => Chain<A>;
+	readonly text: (text: string) => Chain<Answers>;
 	/** Adds a base64 image part to the context. */
-	readonly image: (base64: string) => Chain<A>;
+	readonly image: (base64: string) => Chain<Answers>;
 	/** Asks a yes/no question, answered under `key`. */
-	readonly bool: <K extends string>(
-		key: K,
+	readonly bool: <Key extends string>(
+		key: Key,
 		prompt: string
-	) => Chain<A & Record<K, Answer<boolean>>>;
+	) => Chain<Answers & Record<Key, Answer<boolean> | Refusal>>;
 	/** Asks for one of the options, answered under `key`. */
-	readonly choice: <K extends string, O extends string>(
-		key: K,
+	readonly choice: <Key extends string, Option extends string>(
+		key: Key,
 		prompt: string,
-		options: readonly O[]
-	) => Chain<A & Record<K, ChoiceAnswer<O>>>;
+		options: Readonly<Record<Option, string>>
+	) => Chain<Answers & Record<Key, ChoiceAnswer<Option> | Refusal>>;
 	/** Asks for one of the levels, lowest first, answered under `key`. */
-	readonly score: <K extends string>(
-		key: K,
+	readonly score: <Key extends string>(
+		key: Key,
 		prompt: string,
 		levels: readonly string[]
-	) => Chain<A & Record<K, Answer<number>>>;
+	) => Chain<Answers & Record<Key, Answer<number> | Refusal>>;
 	/** Asks where something is in the image, answered under `key`. */
-	readonly box: <K extends string>(key: K, prompt: string) => Chain<A & Record<K, Answer<Box>>>;
+	readonly box: <Key extends string>(
+		key: Key,
+		prompt: string
+	) => Chain<Answers & Record<Key, Answer<Box> | Refusal>>;
 	/** Sends every question in one request and resolves to the answers. */
-	readonly run: () => Promise<A>;
+	readonly run: () => Promise<Answers>;
 }

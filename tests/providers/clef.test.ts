@@ -4,12 +4,14 @@ import { respond, sent } from '../fetch.ts';
 
 const png = 'iVBORw0KGgoAAAANSUhEUg==';
 
+const criteria = { approve: 'Refund the order.', reject: null };
+
 const ticket = (log?: () => void) =>
 	Judgy.clef('key', 'clef', 'account', { log })
 		.context('The mug arrived cracked.')
 		.image(png)
 		.bool('damaged', 'Damaged?')
-		.choice('action', 'Action?', ['approve', 'reject'])
+		.choice('action', 'Action?', { approve: 'Refund the order.', reject: '' })
 		.score('urgency', 'Urgency?', ['low', 'high'])
 		.run();
 
@@ -40,7 +42,7 @@ test('sends a Clef request and reads its answers', async () => {
 			state: 'The mug arrived cracked.',
 			questions: {
 				q0: { type: 'noul', instructions: 'Damaged?' },
-				q1: { type: 'choice', instructions: 'Action?', criteria: { approve: null, reject: null } },
+				q1: { type: 'choice', instructions: 'Action?', criteria },
 				q2: { type: 'score', instructions: 'Urgency?', criteria: ['low', 'high'] }
 			},
 			images: [`data:image/png;base64,${png}`]

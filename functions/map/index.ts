@@ -1,7 +1,8 @@
-import type { AnswerOf, Question } from '../../questions/types.ts';
+import type { Question } from '../../questions/types.ts';
 import { ask } from '../../requests/index.ts';
 import type { Client } from '../../requests/types.ts';
 import type { Items } from '../../types.ts';
+import type { AnswerOf } from './types.ts';
 
 export const map = async <Q extends Question>(client: Client, items: Items, question: Q) => {
 	const pairs = Object.entries(items).map(async ([key, text]) => {
