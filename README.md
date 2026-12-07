@@ -6,9 +6,7 @@ Lodash for System One: array functions where the predicate is a sentence.
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/kESK4bgEPW)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-```sh
-npm install judgy
-```
+`npm install judgy`
 
 ## Run
 
@@ -16,7 +14,6 @@ npm install judgy
 import { Judgy } from 'judgy';
 
 const judgy = Judgy.jev(key, 'jev-latest', { yes: 0.7, no: 0.3 });
-
 const { damaged, action } = await judgy
 	.context(ticket)
 	.bool('damaged', 'Does the customer report a damaged item?')
@@ -32,6 +29,13 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - `run()` sends every question in one request, retried twice, else a `JudgyError`.
 - `bool`, `choice`, `score` and `box` are also exported as plain questions.
 
+## Functions
+
+- map(items, question): `{ key: answer }`, one request per item, in parallel.
+- filter(items, predicate): `{ key: text }` of the items where the predicate is `yes`.
+- some(items, predicate): `true` when the predicate is `yes` for at least one item.
+- every(items, predicate): `true` when the predicate is `yes` for every item.
+
 ## Providers
 
 ```ts
@@ -44,7 +48,3 @@ Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 
 - Each takes an optional `{ yes, no, log }` last. Only Jev answers `box`.
 - `new Judgy(provider)` takes your own `{ name, answer(context, questions) }`.
-
-## License
-
-MIT
