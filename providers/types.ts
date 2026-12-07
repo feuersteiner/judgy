@@ -1,6 +1,6 @@
 import type { Answer, InputContext, Question } from '../questions/types.ts';
 
-export interface Reply {
+export interface ProviderResponse {
 	readonly answers: Readonly<Record<string, Answer<unknown>>>;
 	readonly tokens?: number;
 }
@@ -10,5 +10,5 @@ export interface Provider {
 	readonly answer: (
 		context: readonly InputContext[],
 		questions: Readonly<Record<string, Question>>
-	) => Promise<Reply>;
+	) => Promise<ProviderResponse>;
 }
