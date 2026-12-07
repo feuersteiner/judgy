@@ -12,6 +12,7 @@ const rankItems = async (client: Client, items: Items, criterion: string) => {
 };
 
 const rankOptions = async (client: Client, text: string, options: readonly string[]) => {
+	if (!options.length) return [];
 	const { option } = await context(client, text)
 		.choice('option', 'Which option fits the text best?', options)
 		.run();

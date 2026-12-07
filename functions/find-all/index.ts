@@ -6,6 +6,7 @@ import type { Items } from '../../types.ts';
 
 export const findAll = async (client: Client, items: Items, description: string) => {
 	const { ids, text } = list(items);
+	if (!text) return [];
 	const fits = (id: string) => bool(`Does item ${id} fit this description? ${description}`);
 	const questions = Object.fromEntries(Object.keys(ids).map((id) => [id, fits(id)]));
 	const answers = await ask(client, [{ type: 'text', text }], questions);

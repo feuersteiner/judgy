@@ -16,7 +16,10 @@ test('keeps every item that fits, best first, in one request', async () => {
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 });
 
-test('is empty when no item fits', async () => {
-	const judgy = new Judgy(fits(0.1, 0.2, 0.3));
+test('is empty when no item fits, and sends nothing without items', async () => {
+	const provider = fits(0.1, 0.2, 0.3);
+	const judgy = new Judgy(provider);
 	expect(await judgy.findAll(tickets, 'A question about an invoice.')).toEqual([]);
+	expect(await judgy.findAll({}, 'A question about an invoice.')).toEqual([]);
+	expect(provider.answer).toHaveBeenCalledTimes(1);
 });
