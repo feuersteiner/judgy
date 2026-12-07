@@ -1,10 +1,11 @@
 import type { Piece } from './types.ts';
 
 const chunk = 300;
+const reach = `.{0,${chunk - 2}}`;
 
 const patterns = {
 	line: /\S(?:.*\S)?/g,
-	chunk: new RegExp(`\\S(?:.{0,${chunk - 2}}?[.!?](?=\\s|$)|.{0,${chunk - 2}}\\S)?`, 'gsu')
+	chunk: new RegExp(`\\S(?:${reach}?[.!?](?=\\s|$)|${reach}\\S(?=\\s|$)|${reach}\\S)?`, 'gsu')
 };
 
 const fit = (source: string): keyof typeof patterns =>
