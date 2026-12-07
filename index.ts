@@ -1,4 +1,8 @@
 import { JudgyError } from './errors.ts';
+import { every } from './functions/every/index.ts';
+import { filter } from './functions/filter/index.ts';
+import { map } from './functions/map/index.ts';
+import { some } from './functions/some/index.ts';
 import { clef } from './providers/clef/index.ts';
 import { custom } from './providers/custom/index.ts';
 import type { CustomConfig } from './providers/custom/types.ts';
@@ -7,7 +11,9 @@ import { jev } from './providers/jev/index.ts';
 import { luna } from './providers/luna/index.ts';
 import type { Provider } from './providers/types.ts';
 import { context } from './questions/index.ts';
+import type { Question } from './questions/types.ts';
 import type { Client, Options } from './requests/types.ts';
+import type { Items } from './types.ts';
 
 export class Judgy {
 	private readonly client: Client;
@@ -38,6 +44,18 @@ export class Judgy {
 
 	/** Starts a chain of questions about the text. Nothing is sent before `run()`. */
 	context = (text: string) => context(this.client, text);
+
+	/** Asks the question about each item, in parallel, and resolves to `{ key: answer }`. */
+	map = <Q extends Question>(items: Items, question: Q) => map(this.client, items, question);
+
+	/** Keeps the items where the predicate is `yes`, as `{ key: text }`. */
+	filter = (items: Items, predicate: string) => filter(this.client, items, predicate);
+
+	/** Whether the predicate is `yes` for at least one item. */
+	some = (items: Items, predicate: string) => some(this.client, items, predicate);
+
+	/** Whether the predicate is `yes` for every item. */
+	every = (items: Items, predicate: string) => every(this.client, items, predicate);
 }
 
 export { JudgyError };

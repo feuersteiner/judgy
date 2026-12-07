@@ -20,3 +20,5 @@ export interface Doc {
 	readonly returns: string;
 	readonly examples: readonly [Example, ...Example[]];
 }
+
+export type Items = Record<string, string>;
