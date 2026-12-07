@@ -5,7 +5,7 @@ export default [
 		name: 'rank',
 		signature: 'rank(items, criterion)',
 		summary: 'Scores each item against the criterion, one parallel request per item, then sorts.',
-		returns: 'A list of pairs `[key, text]`: all the items, best first.',
+		returns: 'A list of pairs `[key, text]`: all the items, best first, refused ones last.',
 		examples: [
 			{
 				code: "await judgy.rank(tickets, 'Needs an answer today.');",
@@ -17,10 +17,11 @@ export default [
 		name: 'rank',
 		signature: 'rank(text, options)',
 		summary: 'Ranks options against one text in one Choice, sorted by probability.',
-		returns: '`string[]`: all the options, most fitting first.',
+		returns:
+			'`string[]`: all the option names, most fitting first. A refusal rejects with a `JudgyError`.',
 		examples: [
 			{
-				code: "await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);",
+				code: "await judgy.rank('The mug arrived cracked.', { billing: 'About a charge.', damage: 'It arrived broken.', delay: 'It arrived late.' });",
 				result: "['damage', 'delay', 'billing']"
 			}
 		]

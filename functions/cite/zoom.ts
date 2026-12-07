@@ -21,11 +21,12 @@ export const zoom = async (
 ): Promise<Citation | undefined> => {
 	const groups = coarse(pieces);
 	const slices = groups.map((group) => source.slice(group[0]!.start, group.at(-1)!.end));
-	const { ids, text } = list(Object.fromEntries(slices.entries()));
+	const { options, text } = list(Object.fromEntries(slices.entries()));
 	const { best, any } = await context(client, text)
-		.choice('best', `Which passage would you quote to ${goal}`, Object.keys(ids))
+		.choice('best', `Which passage would you quote to ${goal}`, options)
 		.bool('any', `Does any passage ${goal}`)
 		.run();
+	if ('refused' in best || 'refused' in any) return undefined;
 	const group = groups[Number(best.value) - 1];
 	if (!group || any.probability < client.yes) return undefined;
 	const probability = proof ?? any.probability;

@@ -2,7 +2,7 @@ import { expect, mock, test } from 'bun:test';
 import { Judgy, JudgyError } from '../index.ts';
 import type { LogEntry, Provider } from '../index.ts';
 
-const reply = {
+const response = {
 	answers: {
 		damaged: { value: true, probability: 0.97 },
 		action: { value: 'approve', probability: 0.93, probabilities: { approve: 0.93, reject: 0.07 } }
@@ -10,8 +10,10 @@ const reply = {
 	tokens: 12
 } as const;
 
+const options = { approve: 'Refund the order.', reject: '' };
+
 const fake = (...failures: Error[]) => {
-	const answer = mock<Provider['answer']>(async () => reply);
+	const answer = mock<Provider['answer']>(async () => response);
 	for (const failure of failures) answer.mockRejectedValueOnce(failure);
 	return { name: 'fake', answer };
 };
@@ -29,12 +31,12 @@ test('sends the context and every question in one request on run', async () => {
 		.text('It was a gift.')
 		.image('aGk=')
 		.bool('damaged', 'Does the customer report a damaged item?')
-		.choice('action', 'What should we do?', ['approve', 'reject'])
+		.choice('action', 'What should we do?', options)
 		.score('urgency', 'How urgent is it?', ['low', 'high'])
 		.box('mug', 'Where is the mug?');
 	expect(provider.answer).not.toHaveBeenCalled();
 	const { damaged, action } = await ticket.run();
-	expect({ damaged, action }).toEqual(reply.answers);
+	expect({ damaged, action }).toEqual(response.answers);
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 	expect(provider.answer).toHaveBeenCalledWith(
 		[
@@ -44,19 +46,19 @@ test('sends the context and every question in one request on run', async () => {
 		],
 		{
 			damaged: { kind: 'bool', prompt: 'Does the customer report a damaged item?' },
-			action: { kind: 'choice', prompt: 'What should we do?', options: ['approve', 'reject'] },
+			action: { kind: 'choice', prompt: 'What should we do?', options },
 			urgency: { kind: 'score', prompt: 'How urgent is it?', levels: ['low', 'high'] },
 			mug: { kind: 'box', prompt: 'Where is the mug?' }
 		}
 	);
 });
 
-test('retries twice and logs the one reply, even if log throws', async () => {
+test('retries twice and logs the one response, even if log throws', async () => {
 	const provider = fake(new JudgyError('busy', { status: 429 }), new Error('offline'));
 	const log = mock<(entry: LogEntry) => void>(() => {
 		throw new Error('log');
 	});
-	expect(await judge(provider, log)).toEqual(reply.answers);
+	expect(await judge(provider, log)).toEqual(response.answers);
 	expect(provider.answer).toHaveBeenCalledTimes(3);
 	expect(log.mock.calls).toEqual([
 		[{ provider: 'fake', questions: 1, tokens: 12, duration: expect.any(Number) }]

@@ -4,13 +4,15 @@ import { respond, sent } from '../fetch.ts';
 
 const jpeg = '/9j/4AAQSkZJRg==';
 
+const criteria = { approve: 'Refund the order.', reject: '' };
+
 const ticket = (log?: () => void) =>
 	Judgy.google('key', 'gemini-decision-1', { log })
 		.context('The mug arrived cracked.')
 		.image(jpeg)
 		.text('Refund?')
 		.bool('damaged', 'Damaged?')
-		.choice('action', 'Action?', ['approve', 'reject'])
+		.choice('action', 'Action?', { approve: 'Refund the order.', reject: '' })
 		.score('urgency', 'Urgency?', ['low', 'high'])
 		.run();
 
@@ -42,14 +44,15 @@ test('sends a Gemini Decisions request and reads its answers', async () => {
 			],
 			questions: {
 				q0: { type: 'noul', instructions: 'Damaged?' },
-				q1: { type: 'choice', instructions: 'Action?', criteria: { approve: '', reject: '' } },
+				q1: { type: 'choice', instructions: 'Action?', criteria },
 				q2: { type: 'score', instructions: 'Urgency?', criteria: ['low', 'high'] }
 			}
 		}
 	});
 });
 
-test('rejects a blocked input with its reason', async () => {
+test('refuses every question of a blocked input, with its reason', async () => {
 	respond({ answers: {}, prompt_feedback: { block_reason: 'safety' } });
-	await expect(ticket()).rejects.toThrow('google blocked the input: safety.');
+	const refused = { refused: 'safety' };
+	expect(await ticket()).toEqual({ damaged: refused, action: refused, urgency: refused });
 });

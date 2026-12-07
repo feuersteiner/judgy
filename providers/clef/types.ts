@@ -1,5 +1,5 @@
-import type { SystemOneReply } from '../jev/types.ts';
+import type { SystemOneResponse } from '../jev/types.ts';
 
-export interface ClefReply {
-	readonly result: SystemOneReply;
+export interface ClefResponse {
+	readonly result: SystemOneResponse;
 }

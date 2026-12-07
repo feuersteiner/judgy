@@ -7,7 +7,7 @@ const ticket = (log?: () => void) =>
 	Judgy.luna('key', 'gpt-6-luna', { log })
 		.context('The mug arrived cracked.')
 		.bool('damaged', 'Damaged?')
-		.choice('action', 'Action?', ['approve', 'reject'])
+		.choice('action', 'Action?', { approve: 'Refund the order.', reject: '' })
 		.score('urgency', 'Urgency?', ['low', 'high'])
 		.run();
 
@@ -22,7 +22,7 @@ test('sends a Decisions request and reads its answers', async () => {
 	];
 	const fetch = respond({
 		answers: [
-			{ type: 'predicate', name: 'q0', probability: 0.97 },
+			{ type: 'refusal', name: 'q0' },
 			{ type: 'choice', name: 'q1', choice: 'approve', probabilities: choices },
 			{ type: 'score', name: 'q2', score: 0.8, probabilities: levels }
 		],
@@ -30,7 +30,7 @@ test('sends a Decisions request and reads its answers', async () => {
 	});
 	const log = mock();
 	expect(await ticket(log)).toEqual({
-		damaged: { value: true, probability: 0.97 },
+		damaged: { refused: 'refusal' },
 		action: { value: 'approve', probability: 0.93, probabilities: { approve: 0.93, reject: 0.07 } },
 		urgency: { value: 1, probability: 0.8 }
 	});
@@ -49,7 +49,7 @@ test('sends a Decisions request and reads its answers', async () => {
 					type: 'choice',
 					name: 'q1',
 					instructions: 'Action?',
-					choices: choices.map(({ value }) => ({ value }))
+					choices: [{ value: 'approve', description: 'Refund the order.' }, { value: 'reject' }]
 				},
 				{
 					type: 'score',
