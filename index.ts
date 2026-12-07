@@ -1,4 +1,5 @@
 import { JudgyError } from './errors.ts';
+import { cite } from './functions/cite/index.ts';
 import { every } from './functions/every/index.ts';
 import { filter } from './functions/filter/index.ts';
 import { findAll } from './functions/find-all/index.ts';
@@ -19,7 +20,7 @@ import type { Provider } from './providers/types.ts';
 import { context } from './questions/index.ts';
 import type { Question } from './questions/types.ts';
 import type { Client, Options } from './requests/types.ts';
-import type { Items } from './types.ts';
+import type { CiteOptions, Items } from './types.ts';
 
 export class Judgy {
 	private readonly client: Client;
@@ -78,6 +79,10 @@ export class Judgy {
 
 	/** Whether two texts are `as` (else about the same thing): same, related or different. */
 	match = (a: string, b: string, as?: string) => match(this.client, a, b, as);
+
+	/** The exact passage that proves the statement (breaks it, with `against`), or `undefined`. */
+	cite = (text: string, statement: string, options?: CiteOptions) =>
+		cite(this.client, text, statement, options);
 }
 
 export { JudgyError };
