@@ -51,7 +51,8 @@ test('sends a Gemini Decisions request and reads its answers', async () => {
 	});
 });
 
-test('rejects a blocked input with its reason', async () => {
+test('refuses every question of a blocked input, with its reason', async () => {
 	respond({ answers: {}, prompt_feedback: { block_reason: 'safety' } });
-	await expect(ticket()).rejects.toThrow('google blocked the input: safety.');
+	const refused = { refused: 'safety' };
+	expect(await ticket()).toEqual({ damaged: refused, action: refused, urgency: refused });
 });
