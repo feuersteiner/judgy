@@ -75,15 +75,24 @@ const comments = {
 		schema: [{ type: 'object', properties: { jsdoc: { type: 'boolean' } } }],
 		messages: {
 			comment:
-				'Delete the comment and let the names explain the code. Only a public function takes a JSDoc block.'
+				'Delete the comment and let the names explain the code. Only a public function takes a JSDoc block, right above its declaration.'
 		}
 	},
 	create: (context) => {
 		const jsdoc = context.options[0]?.jsdoc;
+		const { sourceCode } = context;
+		const documented = new Set();
 		return {
-			Program: () => {
-				for (const comment of context.sourceCode.getAllComments())
-					if (!jsdoc || comment.type !== 'Block' || !comment.value.startsWith('*'))
+			':matches(ExportNamedDeclaration, PropertyDefinition, MethodDefinition, TSMethodSignature, TSPropertySignature):not([accessibility="private"])':
+				(node) => documented.add(sourceCode.getCommentsBefore(node).at(-1)),
+			'Program:exit': () => {
+				for (const comment of sourceCode.getAllComments())
+					if (
+						!jsdoc ||
+						!documented.has(comment) ||
+						comment.type !== 'Block' ||
+						!comment.value.startsWith('*')
+					)
 						context.report({ loc: comment.loc, messageId: 'comment' });
 			}
 		};
