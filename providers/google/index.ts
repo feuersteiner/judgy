@@ -21,7 +21,7 @@ export const google = (key: string, model: string) =>
 		},
 		{
 			request: (context, asked) => ({
-				body: { model, input: context.map(input), questions: questions(asked) }
+				body: { model, input: context.map(input), questions: questions(asked, '') }
 			}),
 			reply: (json, asked, name) => {
 				const blocked = json.prompt_feedback?.block_reason;

@@ -45,7 +45,7 @@ test('sends a System One request and reads its answers', async () => {
 			state: 'The mug arrived cracked.',
 			questions: {
 				q0: { type: 'noul', instructions: 'Damaged?' },
-				q1: { type: 'choice', instructions: 'Action?', criteria: { approve: '', reject: '' } },
+				q1: { type: 'choice', instructions: 'Action?', criteria: { approve: null, reject: null } },
 				q2: { type: 'score', instructions: 'Urgency?', criteria: ['low', 'high'] }
 			}
 		}
