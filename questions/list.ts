@@ -1,5 +1,5 @@
-import type { Part } from '../../questions/types.ts';
-import type { Items } from '../../types.ts';
+import type { Part } from './types.ts';
+import type { Items } from '../types.ts';
 
 export const list = (items: Items) => {
 	const ids = Object.fromEntries(

@@ -2,7 +2,7 @@ import { bool } from '../../questions/kinds.ts';
 import { ask } from '../../requests/index.ts';
 import type { Client } from '../../requests/types.ts';
 import type { Items } from '../../types.ts';
-import { list } from '../find/list.ts';
+import { list } from '../../questions/list.ts';
 
 export const findAll = async (client: Client, items: Items, description: string) => {
 	const { ids, context } = list(items);
