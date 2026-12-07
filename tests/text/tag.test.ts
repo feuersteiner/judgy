@@ -1,6 +1,6 @@
-import { expect, mock, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import type { Provider } from '../../index.ts';
+import { reply } from '../fake.ts';
 
 const text = 'The mug arrived cracked and a week late.';
 const tags = {
@@ -9,15 +9,8 @@ const tags = {
 	billing: 'About a charge or a refund.'
 };
 
-const applies = (...chances: number[]) => {
-	const answers = chances.map((probability) => ({ value: probability >= 0.5, probability }));
-	return {
-		name: 'fake',
-		answer: mock<Provider['answer']>(async (_, questions) => ({
-			answers: Object.fromEntries(Object.keys(questions).map((key, at) => [key, answers[at]!]))
-		}))
-	};
-};
+const applies = (...chances: number[]) =>
+	reply((_, at) => ({ value: chances[at]! >= 0.5, probability: chances[at]! }));
 
 test('names the tags that apply, in the order given, in one request', async () => {
 	const provider = applies(0.9, 0.95, 0.03);
@@ -25,6 +18,10 @@ test('names the tags that apply, in the order given, in one request', async () =
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 });
 
-test('is empty when no tag applies', async () => {
-	expect(await new Judgy(applies(0.1, 0.2, 0.05)).tag(text, tags)).toEqual([]);
+test('is empty when no tag applies, and sends nothing without tags', async () => {
+	const provider = applies(0.1, 0.2, 0.05);
+	const judgy = new Judgy(provider);
+	expect(await judgy.tag(text, tags)).toEqual([]);
+	expect(await judgy.tag(text, {})).toEqual([]);
+	expect(provider.answer).toHaveBeenCalledTimes(1);
 });

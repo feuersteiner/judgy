@@ -1,17 +1,9 @@
-import { expect, mock, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import type { Provider } from '../../index.ts';
-import { tickets } from '../fake.ts';
+import { reply, tickets } from '../fake.ts';
 
-const fits = (...chances: number[]) => {
-	const answers = chances.map((probability) => ({ value: probability >= 0.5, probability }));
-	return {
-		name: 'fake',
-		answer: mock<Provider['answer']>(async (_, questions) => ({
-			answers: Object.fromEntries(Object.keys(questions).map((key, at) => [key, answers[at]!]))
-		}))
-	};
-};
+const fits = (...chances: number[]) =>
+	reply((_, at) => ({ value: chances[at]! >= 0.5, probability: chances[at]! }));
 
 test('keeps every item that fits, best first, in one request', async () => {
 	const provider = fits(0.8, 0.1, 0.95);
@@ -24,7 +16,10 @@ test('keeps every item that fits, best first, in one request', async () => {
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 });
 
-test('is empty when no item fits', async () => {
-	const judgy = new Judgy(fits(0.1, 0.2, 0.3));
+test('is empty when no item fits, and sends nothing without items', async () => {
+	const provider = fits(0.1, 0.2, 0.3);
+	const judgy = new Judgy(provider);
 	expect(await judgy.findAll(tickets, 'A question about an invoice.')).toEqual([]);
+	expect(await judgy.findAll({}, 'A question about an invoice.')).toEqual([]);
+	expect(provider.answer).toHaveBeenCalledTimes(1);
 });

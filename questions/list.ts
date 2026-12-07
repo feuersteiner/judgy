@@ -1,5 +1,4 @@
-import type { Part } from '../../questions/types.ts';
-import type { Items } from '../../types.ts';
+import type { Items } from '../types.ts';
 
 export const list = (items: Items) => {
 	const ids = Object.fromEntries(
@@ -8,5 +7,5 @@ export const list = (items: Items) => {
 	const text = Object.entries(ids)
 		.map(([id, [, item]]) => `${id}: ${item}`)
 		.join('\n');
-	return { ids, context: [{ type: 'text', text }] satisfies Part[] };
+	return { ids, text };
 };

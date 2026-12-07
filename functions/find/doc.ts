@@ -3,7 +3,7 @@ import type { Doc } from '../../types.ts';
 export default {
 	name: 'find',
 	signature: 'find(items, description)',
-	summary: 'Picks the item that fits best, comparing all items in one request.',
+	summary: 'Picks the item that fits best, compared with the others in one request.',
 	returns: 'A pair `[key, text]`, or `undefined` when none fits.',
 	examples: [
 		{

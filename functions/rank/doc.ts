@@ -4,7 +4,7 @@ export default [
 	{
 		name: 'rank',
 		signature: 'rank(items, criterion)',
-		summary: 'Scores each item against the criterion in parallel, then sorts them.',
+		summary: 'Scores each item against the criterion, then sorts. One parallel request per item.',
 		returns: 'A list of pairs `[key, text]`: all the items, best first.',
 		examples: [
 			{

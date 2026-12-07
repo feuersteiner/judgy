@@ -43,7 +43,7 @@ await judgy.every(tickets, 'The customer is unhappy.');
 
 ## find(items, description)
 
-Picks the item that fits best, comparing all items in one request.
+Picks the item that fits best, compared with the others in one request.
 
 Returns: A pair `[key, text]`, or `undefined` when none fits.
 
@@ -64,7 +64,7 @@ await judgy.findAll(tickets, 'Something went wrong for the customer.');
 
 ## rank(items, criterion)
 
-Scores each item against the criterion in parallel, then sorts them.
+Scores each item against the criterion, then sorts. One parallel request per item.
 
 Returns: A list of pairs `[key, text]`: all the items, best first.
 

@@ -25,6 +25,7 @@ import type { CiteOptions, Items } from './types.ts';
 export class Judgy {
 	private readonly client: Client;
 
+	/** A client on your own provider. `yes` and `no` default to 0.7 and 0.3. */
 	constructor(provider: Provider, { yes = 0.7, no = 0.3, log }: Options = {}) {
 		if (no >= yes) throw new JudgyError(`no (${no}) must be below yes (${yes}).`);
 		this.client = { provider, yes, no, log };
@@ -77,7 +78,7 @@ export class Judgy {
 	/** The names of the tags that are `yes` for the text, in the order given. One request. */
 	tag = (text: string, tags: Record<string, string>) => tag(this.client, text, tags);
 
-	/** Whether two texts are `as` (else about the same thing): same, related or different. */
+	/** Rates two texts as same, related or different. `as` says what same means. */
 	match = (a: string, b: string, as?: string) => match(this.client, a, b, as);
 
 	/** The exact passage that proves the statement (breaks it, with `against`), or `undefined`. */
