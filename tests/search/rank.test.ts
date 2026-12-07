@@ -22,3 +22,8 @@ test('sorts the options against one text, most fitting first', async () => {
 	expect(await judgy.rank(tickets.t1, {})).toEqual([]);
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 });
+
+test('rejects with the reason when the options are refused', async () => {
+	const judgy = new Judgy(answering(() => ({ refused: 'safety' })));
+	await expect(judgy.rank(tickets.t1, { billing: '', damage: '' })).rejects.toThrow('safety');
+});
