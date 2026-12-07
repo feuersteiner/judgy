@@ -15,9 +15,9 @@ export interface Provider {
 	) => Promise<ProviderResponse>;
 }
 
-export interface Format<J> {
+export interface Format<Json> {
 	readonly request: (context: readonly InputContext[], questions: Questions) => unknown;
-	readonly response: (json: J, questions: Questions) => ProviderResponse;
+	readonly response: (json: Json, questions: Questions) => ProviderResponse;
 }
 
 export interface Endpoint {

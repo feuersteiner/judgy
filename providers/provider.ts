@@ -1,9 +1,9 @@
 import { JudgyError } from '../errors.ts';
 import type { Endpoint, Format, Provider } from './types.ts';
 
-export const provider = <J>(
+export const provider = <Json>(
 	{ name, url, headers, limit = Infinity, box = false }: Endpoint,
-	format: Format<J>
+	format: Format<Json>
 ): Provider => ({
 	name,
 	answer: async (context, questions) => {
@@ -21,6 +21,6 @@ export const provider = <J>(
 				`${name} responded with HTTP ${response.status}: ${await response.text()}`,
 				{ status: response.status }
 			);
-		return format.response((await response.json()) as J, questions);
+		return format.response((await response.json()) as Json, questions);
 	}
 });
