@@ -2,9 +2,7 @@
 
 Lodash for System One: array functions where the predicate is a sentence.
 
-[![npm](https://img.shields.io/npm/v/judgy?logo=npm)](https://www.npmjs.com/package/judgy)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/kESK4bgEPW)
-[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/judgy?logo=npm)](https://www.npmjs.com/package/judgy) [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/kESK4bgEPW) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 `npm install judgy`
 
@@ -25,7 +23,7 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 ```
 
 - `yes` and `no` are the two thresholds. Between them is unsure.
-- `.text()` and `.image(base64)` add context. `.score()` and `.box()` ask too.
+- `.text()` and `.image(base64)` add context. `.score()` and `.box()` (Jev only) ask too.
 - `run()` sends every question in one request, retried twice, else a `JudgyError`.
 - `bool`, `choice`, `score` and `box` are also exported as plain questions.
 
@@ -35,6 +33,9 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - filter(items, predicate): `{ key: text }` of the items where the predicate is `yes`.
 - some(items, predicate): `true` when the predicate is `yes` for at least one item.
 - every(items, predicate): `true` when the predicate is `yes` for every item.
+- find(items, description): the best pair `[key, text]` in one request, or `undefined`.
+- findAll(items, description): the pairs that fit, best first, in one request.
+- rank(items, criterion) or rank(text, options): all pairs or options, best first.
 
 ## Providers
 
@@ -46,5 +47,4 @@ Judgy.clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
 Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 ```
 
-- Each takes an optional `{ yes, no, log }` last. Only Jev answers `box`.
-- `new Judgy(provider)` takes your own `{ name, answer(context, questions) }`.
+- Each takes `{ yes, no, log }` last. `new Judgy(provider)` takes your own `Provider`.
