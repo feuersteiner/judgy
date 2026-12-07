@@ -25,17 +25,17 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - `yes` and `no` are the two thresholds. Between them is unsure.
 - `.text()` and `.image(base64)` add context. `.score()` and `.box()` (Jev only) ask too.
 - `run()` sends every question in one request, retried twice, else a `JudgyError`.
-- `bool`, `choice`, `score` and `box` are also exported as plain questions.
 
 ## Functions
 
-- map(items, question): `{ key: answer }`, one request per item, in parallel.
+- map(items, question): `{ key: answer }`, in parallel. Questions: `bool(prompt)`, `choice`, `score`, `box`.
 - filter(items, predicate): `{ key: text }` of the items where the predicate is `yes`.
 - some(items, predicate) or every: `true` when the predicate is `yes` for any or all.
 - find(items, description) or findAll, in one request: best pair or `undefined`, or all fits.
 - rank(items, criterion) or rank(text, options): all pairs or options, best first.
 - tag(text, { name: description }): the names that are `yes`, in order, in one request.
 - match(a, b, as?): `same`, `related` or `different`, with a probability. `as` defines same.
+- cite(text, statement, { against }?): `{ text, start, end, line }` proving it, or `undefined`.
 
 ## Providers
 
