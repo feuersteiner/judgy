@@ -1,0 +1,76 @@
+import { expect, mock, test } from 'bun:test';
+import { Judgy, JudgyError } from '../index.ts';
+import type { Provider } from '../index.ts';
+
+const reply = {
+	answers: {
+		damaged: { value: true, probability: 0.97 },
+		action: { value: 'approve', probability: 0.93, probabilities: { approve: 0.93, reject: 0.07 } }
+	},
+	tokens: 12
+} as const;
+
+const fake = (...failures: Error[]) => {
+	const answer = mock<Provider['answer']>(async () => reply);
+	for (const failure of failures) answer.mockRejectedValueOnce(failure);
+	return { name: 'fake', answer };
+};
+
+const judge = (provider: Provider, log?: () => void) =>
+	new Judgy(provider, { log })
+		.context('The mug arrived cracked.')
+		.bool('damaged', 'Damaged?')
+		.run();
+
+test('sends the context and every question in one request on run', async () => {
+	const provider = fake();
+	const ticket = new Judgy(provider)
+		.context('The mug arrived cracked.')
+		.image('aGk=')
+		.bool('damaged', 'Does the customer report a damaged item?')
+		.choice('action', 'What should we do?', ['approve', 'reject'])
+		.score('urgency', 'How urgent is it?', ['low', 'high'])
+		.box('mug', 'Where is the mug?');
+	expect(provider.answer).not.toHaveBeenCalled();
+	const { damaged, action } = await ticket.run();
+	expect({ damaged, action }).toEqual(reply.answers);
+	expect(provider.answer).toHaveBeenCalledTimes(1);
+	expect(provider.answer).toHaveBeenCalledWith(
+		[
+			{ type: 'text', text: 'The mug arrived cracked.' },
+			{ type: 'image', base64: 'aGk=' }
+		],
+		{
+			damaged: { kind: 'bool', prompt: 'Does the customer report a damaged item?' },
+			action: { kind: 'choice', prompt: 'What should we do?', options: ['approve', 'reject'] },
+			urgency: { kind: 'score', prompt: 'How urgent is it?', levels: ['low', 'high'] },
+			mug: { kind: 'box', prompt: 'Where is the mug?' }
+		}
+	);
+});
+
+test('retries twice and logs the one reply', async () => {
+	const provider = fake(new JudgyError('busy', { status: 429 }), new Error('offline'));
+	const log = mock();
+	expect(await judge(provider, log)).toEqual(reply.answers);
+	expect(provider.answer).toHaveBeenCalledTimes(3);
+	expect(log).toHaveBeenCalledTimes(1);
+	expect(log).toHaveBeenCalledWith({
+		provider: 'fake',
+		questions: 1,
+		tokens: 12,
+		duration: expect.any(Number)
+	});
+});
+
+test('rejects with a JudgyError after three failures', async () => {
+	const provider = fake(new Error('a'), new Error('b'), new Error('c'));
+	await expect(judge(provider)).rejects.toBeInstanceOf(JudgyError);
+	expect(provider.answer).toHaveBeenCalledTimes(3);
+});
+
+test('does not retry an HTTP 400', async () => {
+	const provider = fake(new JudgyError('bad request', { status: 400 }));
+	await expect(judge(provider)).rejects.toThrow('bad request');
+	expect(provider.answer).toHaveBeenCalledTimes(1);
+});
