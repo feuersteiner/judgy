@@ -4,9 +4,11 @@ import { filter } from './functions/filter/index.ts';
 import { findAll } from './functions/find-all/index.ts';
 import { find } from './functions/find/index.ts';
 import { map } from './functions/map/index.ts';
+import { match } from './functions/match/index.ts';
 import { rank } from './functions/rank/index.ts';
 import type { Rank } from './functions/rank/types.ts';
 import { some } from './functions/some/index.ts';
+import { tag } from './functions/tag/index.ts';
 import { clef } from './providers/clef/index.ts';
 import { custom } from './providers/custom/index.ts';
 import type { CustomConfig } from './providers/custom/types.ts';
@@ -70,6 +72,12 @@ export class Judgy {
 	/** Sorts the items by the criterion, or the options against the text, best first. */
 	rank = ((first: Items | string, second: string | readonly string[]) =>
 		rank(this.client, first, second)) as Rank;
+
+	/** The names of the tags that are `yes` for the text, in the order given. One request. */
+	tag = (text: string, tags: Record<string, string>) => tag(this.client, text, tags);
+
+	/** Whether two texts are `as` (else about the same thing): same, related or different. */
+	match = (a: string, b: string, as?: string) => match(this.client, a, b, as);
 }
 
 export { JudgyError };
