@@ -77,7 +77,7 @@ export class Judgy {
 	/** The names of the tags that are `yes` for the text, in the order given. One request. */
 	tag = (text: string, tags: Record<string, string>) => tag(this.client, text, tags);
 
-	/** Whether two texts are `as` (else about the same thing): same, related or different. */
+	/** Rates two texts as same, related or different. `as` says what same means. */
 	match = (a: string, b: string, as?: string) => match(this.client, a, b, as);
 }
 
