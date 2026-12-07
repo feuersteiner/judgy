@@ -3,7 +3,7 @@ import type { Doc } from '../../types.ts';
 export default {
 	name: 'map',
 	signature: 'map(items, question)',
-	summary: 'Asks one question about each item. One request per item, in parallel.',
+	summary: 'Asks one question about each item, one request per item, in parallel.',
 	returns: 'A dict `{ key: Answer }`, where an answer is `{ value, probability }`.',
 	examples: [
 		{

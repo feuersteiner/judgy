@@ -4,7 +4,7 @@ export default [
 	{
 		name: 'rank',
 		signature: 'rank(items, criterion)',
-		summary: 'Scores each item against the criterion, then sorts. One parallel request per item.',
+		summary: 'Scores each item against the criterion, one parallel request per item, then sorts.',
 		returns: 'A list of pairs `[key, text]`: all the items, best first.',
 		examples: [
 			{
@@ -16,7 +16,7 @@ export default [
 	{
 		name: 'rank',
 		signature: 'rank(text, options)',
-		summary: 'Ranks options against one text. One Choice, sorted by probability.',
+		summary: 'Ranks options against one text in one Choice, sorted by probability.',
 		returns: '`string[]`: all the options, most fitting first.',
 		examples: [
 			{

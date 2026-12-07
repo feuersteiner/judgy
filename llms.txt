@@ -45,7 +45,7 @@ const email = '… Guaranteed to double your conversions in 30 days. …';
 
 ### map(items, question)
 
-Asks one question about each item. One request per item, in parallel.
+Asks one question about each item, one request per item, in parallel.
 
 Returns: A dict `{ key: Answer }`, where an answer is `{ value, probability }`.
 
@@ -115,7 +115,7 @@ await judgy.findAll(tickets, 'Something went wrong for the customer.');
 
 ### rank(items, criterion)
 
-Scores each item against the criterion, then sorts. One parallel request per item.
+Scores each item against the criterion, one parallel request per item, then sorts.
 
 Returns: A list of pairs `[key, text]`: all the items, best first.
 
@@ -126,7 +126,7 @@ await judgy.rank(tickets, 'Needs an answer today.');
 
 ### rank(text, options)
 
-Ranks options against one text. One Choice, sorted by probability.
+Ranks options against one text in one Choice, sorted by probability.
 
 Returns: `string[]`: all the options, most fitting first.
 
@@ -137,7 +137,7 @@ await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);
 
 ### tag(text, tags)
 
-Says which tags apply, one yes/no per tag, all in one request.
+Says which tags apply, one yes/no per tag, all in one request. Several or none can apply.
 
 Returns: `string[]`: the names of the tags that are `yes`, in the order given.
 
@@ -148,7 +148,7 @@ await judgy.tag('The mug arrived cracked and a week late.', { damage: 'The item 
 
 ### match(a, b, as?)
 
-Rates two texts as same, related or different. `as` defines same.
+Rates two texts as same, related or different, where `as` defines same. Without `as` the model decides, and results drift. One request, one Score with three levels.
 
 Returns: `{ value: 'same' | 'related' | 'different', probability: number }`. `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.
 
@@ -161,9 +161,9 @@ await judgy.match('Abbey Road (1969)', 'Abbey Road (2019 remaster)', 'the same a
 
 ### cite(text, statement, { against, by }?)
 
-Finds the exact passage that proves the statement.
+Finds the exact passage that proves the statement. No model writes text, so the quote is selected from the source, never produced.
 
-Returns: `{ text, start, end, line, probability }`, or `undefined` when nothing proves it. `text` is always `source.slice(start, end)`; `line` is 1-based.
+Returns: `{ text, start, end, line, probability }`, or `undefined` when nothing proves it. `text` is always `source.slice(start, end)`; `line` is 1-based. `probability` is the chance that such a passage exists.
 
 ```ts
 await judgy.cite(email, 'The text promises a result.');

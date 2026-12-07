@@ -23,5 +23,9 @@ const reference = docs.map(({ signature, summary, returns, examples }) =>
 await Bun.write('llms.txt', swap(['The examples use:', fence(setup), ...reference].join('\n\n')));
 await Bun.write(
 	'README.md',
-	swap(docs.map(({ signature, summary }) => `- ${signature}: ${summary}`).join('\n'))
+	swap(
+		docs
+			.map(({ signature, summary }) => `- ${signature}: ${summary.replace(/\. .*/, '.')}`)
+			.join('\n')
+	)
 );

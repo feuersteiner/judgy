@@ -35,16 +35,16 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 
 ## Functions
 
-- map(items, question): Asks one question about each item. One request per item, in parallel.
+- map(items, question): Asks one question about each item, one request per item, in parallel.
 - filter(items, predicate): Keeps the items where the predicate is `yes`.
 - some(items, predicate): Tells whether the predicate is `yes` for at least one item.
 - every(items, predicate): Tells whether the predicate is `yes` for all items.
 - find(items, description): Picks the item that fits best, compared with the others in one request.
 - findAll(items, description): Same single request as `find`, but keeps every item that fits.
-- rank(items, criterion): Scores each item against the criterion, then sorts. One parallel request per item.
-- rank(text, options): Ranks options against one text. One Choice, sorted by probability.
+- rank(items, criterion): Scores each item against the criterion, one parallel request per item, then sorts.
+- rank(text, options): Ranks options against one text in one Choice, sorted by probability.
 - tag(text, tags): Says which tags apply, one yes/no per tag, all in one request.
-- match(a, b, as?): Rates two texts as same, related or different. `as` defines same.
+- match(a, b, as?): Rates two texts as same, related or different, where `as` defines same.
 - cite(text, statement, { against, by }?): Finds the exact passage that proves the statement.
 
 ## Providers

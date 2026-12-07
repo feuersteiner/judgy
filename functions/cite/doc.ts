@@ -3,9 +3,10 @@ import type { Doc } from '../../types.ts';
 export default {
 	name: 'cite',
 	signature: 'cite(text, statement, { against, by }?)',
-	summary: 'Finds the exact passage that proves the statement.',
+	summary:
+		'Finds the exact passage that proves the statement. No model writes text, so the quote is selected from the source, never produced.',
 	returns:
-		'`{ text, start, end, line, probability }`, or `undefined` when nothing proves it. `text` is always `source.slice(start, end)`; `line` is 1-based.',
+		'`{ text, start, end, line, probability }`, or `undefined` when nothing proves it. `text` is always `source.slice(start, end)`; `line` is 1-based. `probability` is the chance that such a passage exists.',
 	examples: [
 		{
 			code: "await judgy.cite(email, 'The text promises a result.');",

@@ -3,7 +3,8 @@ import type { Doc } from '../../types.ts';
 export default {
 	name: 'match',
 	signature: 'match(a, b, as?)',
-	summary: 'Rates two texts as same, related or different. `as` defines same.',
+	summary:
+		'Rates two texts as same, related or different, where `as` defines same. Without `as` the model decides, and results drift. One request, one Score with three levels.',
 	returns:
 		"`{ value: 'same' | 'related' | 'different', probability: number }`. `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.",
 	examples: [
