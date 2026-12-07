@@ -11,12 +11,14 @@ const send = async (
 ) => {
 	const start = performance.now();
 	const { answers, tokens } = await client.provider.answer(context, questions);
-	client.log?.({
+	Promise.resolve({
 		provider: client.provider.name,
 		questions: Object.keys(questions).length,
 		tokens,
 		duration: performance.now() - start
-	});
+	})
+		.then(client.log)
+		.catch(() => undefined);
 	return answers;
 };
 
