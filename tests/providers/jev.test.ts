@@ -30,7 +30,11 @@ test('sends a System One request and reads its answers', async () => {
 	expect(log).toHaveBeenCalledWith(expect.objectContaining({ tokens: 123 }));
 	expect(sent(fetch)).toEqual({
 		url: 'https://api.typesafe.ai/v1/systemone',
-		headers: { 'Content-Type': 'application/json', Authorization: 'Bearer key' },
+		headers: {
+			'Content-Type': 'application/json',
+			Authorization: 'Bearer key',
+			'TypeSafe-Danger-Zone-Images': 'true'
+		},
 		body: {
 			model: 'jev-latest',
 			state: 'The mug arrived cracked.',

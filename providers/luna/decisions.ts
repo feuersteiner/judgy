@@ -39,11 +39,9 @@ const read = (question: Question, raw: LunaAnswer): Answer<unknown> => {
 
 export const decisions = (model: string): Format<LunaReply> => ({
 	request: (context, asked) => ({
-		body: {
-			model,
-			input: [{ role: 'user', content: context.map(content) }],
-			questions: Object.values(asked).map(question)
-		}
+		model,
+		input: [{ role: 'user', content: context.map(content) }],
+		questions: Object.values(asked).map(question)
 	}),
 	reply: (json, asked) => {
 		const byName = Object.fromEntries(json.answers.map((answer) => [answer.name, answer]));
