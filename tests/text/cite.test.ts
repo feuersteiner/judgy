@@ -1,12 +1,13 @@
 import { expect, mock, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
 import type { Provider, Question, TextInputContext } from '../../index.ts';
+import { answering } from '../fake.ts';
 
 const claim = 'Guaranteed to double your conversions in 30 days.';
 const email = `Hi Sam,\n\nThanks for the call.\n${claim}\nBest, Alex`;
 
 const quoting = (word: string, proves = 0.95) => {
-	const answer = (question: Question, listed: string) => {
+	const answer = (question: Question, { text: listed }: TextInputContext) => {
 		const hit = listed.includes(word);
 		const ids = [...listed.split(word)[0]!.matchAll(/^(\d+): /gm)];
 		const fits = hit ? proves : 0.71;
@@ -18,10 +19,7 @@ const quoting = (word: string, proves = 0.95) => {
 		name: 'fake',
 		answer: mock<Provider['answer']>(async ([part], questions) => ({
 			answers: Object.fromEntries(
-				Object.entries(questions).map(([key, q]) => [
-					key,
-					answer(q, (part as TextInputContext).text)
-				])
+				Object.entries(questions).map(([key, q]) => [key, answer(q, part as TextInputContext)])
 			)
 		}))
 	};
@@ -33,9 +31,11 @@ test('finds the line that proves the statement, with its exact offsets', async (
 	expect(citation).toEqual({ text: claim, start: 30, end: 79, line: 4, probability: 0.95 });
 });
 
-test('is undefined when nothing proves the statement', async () => {
+test('is undefined when nothing proves the statement or it is refused', async () => {
 	const judgy = new Judgy(quoting('Guaranteed', 0.04));
 	expect(await judgy.cite(email, 'The text mentions a refund.')).toBeUndefined();
+	const refusing = new Judgy(answering(() => ({ refused: 'safety' })));
+	expect(await refusing.cite(email, 'The text promises a result.')).toBeUndefined();
 });
 
 test('asks for the passage that contradicts the statement with against', async () => {
