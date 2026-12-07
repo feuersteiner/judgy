@@ -29,7 +29,11 @@ Build the context, ask one question at a time, send everything on `run()`:
 const { damaged, action } = await judgy
 	.context(ticket)
 	.bool('damaged', 'Does the customer report a damaged item?')
-	.choice('action', 'What should we do?', ['approve', 'reject', 'escalate'])
+	.choice('action', 'What should we do?', {
+		approve: 'Refund or replace the item.',
+		reject: 'Nothing is owed.',
+		escalate: ''
+	})
 	.run();
 
 damaged; // { value: true, probability: 0.97 }
@@ -40,6 +44,7 @@ action; // { value: 'approve', probability: 0.93 }
 - Four question steps: `bool`, `choice`, `score`, and `box` for images (where something is in the
   picture, as `top`, `bottom`, `left`, `right`). `box` is Jev only today.
 - Each step takes the key its answer comes back under. The result is typed from the chain.
+- `choice` takes options as `{ option: explanation }`: what each option means, or `''`.
 - All questions travel in one request. Each answer is `{ value, probability }`.
 
 ## Array functions
@@ -69,7 +74,7 @@ await judgy.map(tickets, bool('Is the customer unhappy?'));
 //      t2: { value: false, probability: 0.02 },
 //      t3: { value: true, probability: 0.95 } }
 
-await judgy.map(tickets, choice('What is it about?', ['damage', 'outage', 'praise']));
+await judgy.map(tickets, choice('What is it about?', { damage: '', outage: '', praise: '' }));
 // => { t1: { value: 'damage', probability: 0.95 }, t2: { … }, t3: { … } }
 ```
 
@@ -148,10 +153,15 @@ These take one text, not a list.
 
 Ranks options against one text. One Choice, sorted by probability.
 
-- Returns `string[]`: all the options, most fitting first.
+- Takes options as `choice` does, `{ option: explanation }`.
+- Returns `string[]`: all the option names, most fitting first.
 
 ```ts
-await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);
+await judgy.rank('The mug arrived cracked.', {
+	billing: 'About a charge or a refund.',
+	damage: 'The item arrived broken.',
+	delay: 'The item arrived late.'
+});
 // => ['damage', 'delay', 'billing']
 ```
 

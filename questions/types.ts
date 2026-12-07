@@ -18,7 +18,7 @@ export interface BoolQuestion {
 export interface ChoiceQuestion<Option extends string = string> {
 	readonly kind: 'choice';
 	readonly prompt: string;
-	readonly options: readonly Option[];
+	readonly options: Readonly<Record<Option, string>>;
 }
 
 export interface ScoreQuestion {
