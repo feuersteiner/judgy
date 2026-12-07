@@ -50,15 +50,6 @@ export interface Box {
 	readonly right: number;
 }
 
-export type AnswerOf<Q extends Question> =
-	Q extends ChoiceQuestion<infer O extends string>
-		? ChoiceAnswer<O>
-		: Q extends BoolQuestion
-			? Answer<boolean>
-			: Q extends ScoreQuestion
-				? Answer<number>
-				: Answer<Box>;
-
 export interface Chain<A> {
 	/** Adds a text part to the context. */
 	readonly text: (text: string) => Chain<A>;
