@@ -7,6 +7,7 @@
 - `bun run check`: type-check, tests included.
 - `bun run test`: run the tests. They never touch the network.
 - `bun run build`: emit `dist/`. `prepack` runs it.
+- `bun run docs`: after editing a `doc.ts`, regenerate the README functions and `llms.txt`.
 - Pre-commit formats, then runs `lint` and `check`. Pre-push runs `test`.
 - No `src/`: the repository root is the library.
 - `index.ts` exports values. `types.ts` exports types.
