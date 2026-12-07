@@ -9,7 +9,7 @@ import type {
 import { imageFormat } from '../image.ts';
 import { pick } from '../pick.ts';
 import type { Format } from '../types.ts';
-import type { LunaAnswer, LunaReply } from './types.ts';
+import type { LunaAnswer, LunaResponse } from './types.ts';
 
 const types = { bool: 'predicate', choice: 'choice', score: 'score', box: 'box' } as const;
 
@@ -43,13 +43,13 @@ const read = (question: Question, raw: LunaAnswer): Answer<unknown> => {
 	return pick(question as ChoiceQuestion | ScoreQuestion, Object.fromEntries(given));
 };
 
-export const decisions = (model: string): Format<LunaReply> => ({
+export const decisions = (model: string): Format<LunaResponse> => ({
 	request: (context, asked) => ({
 		model,
 		input: [{ role: 'user', content: context.map(content) }],
 		questions: Object.values(asked).map(question)
 	}),
-	reply: (json, asked) => {
+	response: (json, asked) => {
 		const byName = Object.fromEntries(json.answers.map((answer) => [answer.name, answer]));
 		const answers = Object.entries(asked).map(([key, question], index) => {
 			const raw = byName[`q${index}`];

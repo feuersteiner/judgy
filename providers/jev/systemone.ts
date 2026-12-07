@@ -2,9 +2,9 @@ import { imageFormat } from '../image.ts';
 import type { Format } from '../types.ts';
 import { answers } from './answers.ts';
 import { questions } from './questions.ts';
-import type { Asset, SystemOneReply } from './types.ts';
+import type { Asset, SystemOneResponse } from './types.ts';
 
-export const systemone = (model: string): Format<SystemOneReply> => ({
+export const systemone = (model: string): Format<SystemOneResponse> => ({
 	request: (context, asked) => {
 		const assets: Record<string, Asset> = {};
 		const state = context.map((part) => {
@@ -24,7 +24,7 @@ export const systemone = (model: string): Format<SystemOneReply> => ({
 			...(Object.keys(assets).length > 0 && { assets })
 		};
 	},
-	reply: (json, asked) => ({
+	response: (json, asked) => ({
 		answers: answers(json.answers, asked),
 		tokens: json.usage && json.usage.input_tokens + json.usage.output_tokens
 	})
