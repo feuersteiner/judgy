@@ -16,6 +16,10 @@ export default {
 		{
 			code: "await judgy.cite(email, 'The text promises no result.', { against: true });",
 			result: 'the passage that breaks the statement (what a linter needs)'
+		},
+		{
+			code: "await judgy.cite(email, 'The text promises a result.', { by: 'chunk' });",
+			result: "the same search on sentence chunks; without `by`, judgy picks 'line' or 'chunk'"
 		}
 	]
 } satisfies Doc;
