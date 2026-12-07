@@ -20,7 +20,7 @@ const judgy = Judgy.jev(key, 'jev-latest', { yes: 0.7, no: 0.3 });
 const { damaged, action } = await judgy
 	.context(ticket)
 	.bool('damaged', 'Does the customer report a damaged item?')
-	.choice('action', 'What should we do?', ['approve', 'reject', 'escalate'])
+	.choice('action', 'What should we do?', { approve: 'Refund it.', reject: '', escalate: '' })
 	.run();
 
 damaged; // { value: true, probability: 0.97 }
@@ -47,12 +47,12 @@ const email = '… Guaranteed to double your conversions in 30 days. …';
 
 Asks one question about each item, one request per item, in parallel.
 
-Returns: A dict `{ key: Answer }`, where an answer is `{ value, probability }`.
+Returns: A dict `{ key: Answer }`, where an answer is `{ value, probability }` or a refusal, `{ refused: reason }`.
 
 ```ts
 await judgy.map(tickets, bool('Is the customer unhappy?'));
 // { t1: { value: true, probability: 0.98 }, t2: { value: false, probability: 0.02 }, t3: { value: true, probability: 0.95 } }
-await judgy.map(tickets, choice('What is it about?', ['damage', 'outage', 'praise']));
+await judgy.map(tickets, choice('What is it about?', { damage: '', outage: '', praise: '' }));
 // { t1: { value: 'damage', probability: 0.95 }, t2: { … }, t3: { … } }
 ```
 
@@ -117,7 +117,7 @@ await judgy.findAll(tickets, 'Something went wrong for the customer.');
 
 Scores each item against the criterion, one parallel request per item, then sorts.
 
-Returns: A list of pairs `[key, text]`: all the items, best first.
+Returns: A list of pairs `[key, text]`: all the items, best first, refused ones last.
 
 ```ts
 await judgy.rank(tickets, 'Needs an answer today.');
@@ -128,10 +128,10 @@ await judgy.rank(tickets, 'Needs an answer today.');
 
 Ranks options against one text in one Choice, sorted by probability.
 
-Returns: `string[]`: all the options, most fitting first.
+Returns: `string[]`: all the option names, most fitting first. A refusal rejects with a `JudgyError`.
 
 ```ts
-await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);
+await judgy.rank('The mug arrived cracked.', { billing: 'About a charge.', damage: 'It arrived broken.', delay: 'It arrived late.' });
 // ['damage', 'delay', 'billing']
 ```
 
@@ -150,7 +150,7 @@ await judgy.tag('The mug arrived cracked and a week late.', { damage: 'The item 
 
 Rates two texts as same, related or different, where `as` defines same. Without `as` the model decides, and results drift. One request, one Score with three levels.
 
-Returns: `{ value: 'same' | 'related' | 'different', probability: number }`. `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.
+Returns: `{ value: 'same' | 'related' | 'different', probability: number }`, or the refusal. `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.
 
 ```ts
 await judgy.match('Acme Inc., 12 Main St', 'ACME Incorporated, Main Street 12', 'the same company');
