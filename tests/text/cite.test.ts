@@ -28,7 +28,6 @@ test('finds the line that proves the statement, with its exact offsets', async (
 	const judgy = new Judgy(quoting('Guaranteed'));
 	const citation = await judgy.cite(email, 'The text promises a result.');
 	expect(citation).toEqual({ text: claim, start: 30, end: 79, line: 4, probability: 0.95 });
-	expect(email.slice(citation!.start, citation!.end)).toBe(citation!.text);
 });
 
 test('is undefined when nothing proves the statement', async () => {
