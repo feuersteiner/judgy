@@ -14,10 +14,8 @@ npm install judgy
 
 ```ts
 import { Judgy } from 'judgy';
-import type { Provider } from 'judgy';
 
-const provider: Provider = { name: 'my-model', answer: myModel };
-const judgy = new Judgy(provider, { yes: 0.7, no: 0.3 });
+const judgy = Judgy.jev(key, 'jev-latest', { yes: 0.7, no: 0.3 });
 
 const { damaged, action } = await judgy
 	.context(ticket)
@@ -29,13 +27,23 @@ damaged; // { value: true, probability: 0.97 }
 action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 ```
 
-- A provider is a plain object: a `name` and an `answer` function.
-- `answer(context, questions)` sends one request and returns `{ answers }` by key.
 - `yes` and `no` are the two thresholds. Between them is unsure.
 - `.text()` and `.image(base64)` add context. `.score()` and `.box()` ask too.
-- Nothing is sent before `run()`. All questions travel in one request.
-- A failed request is retried twice, then rejects with a `JudgyError`.
+- `run()` sends every question in one request, retried twice, else a `JudgyError`.
 - `bool`, `choice`, `score` and `box` are also exported as plain questions.
+
+## Providers
+
+```ts
+Judgy.jev(key, 'jev-latest'); // Jev, by TypeSafe
+Judgy.luna(key, 'gpt-6-luna'); // GPT Luna decisions, by OpenAI
+Judgy.google(key, 'gemini-decision-1'); // Gemini decisions, by Google
+Judgy.clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
+Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
+```
+
+- Each takes an optional `{ yes, no, log }` last. Only Jev answers `box`.
+- `new Judgy(provider)` takes your own `{ name, answer(context, questions) }`.
 
 ## License
 
