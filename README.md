@@ -30,7 +30,7 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - A provider is a plain object: a `name` and an `answer` function.
 - `answer(context, questions)` sends one request and returns `{ answers }` by key.
 - `yes` (0.7) and `no` (0.3) are the two thresholds. `no` must be below `yes`.
-- `.text()` and `.image(base64)` add context. `.score()` and `.box()` ask too.
+- `.text()` and `.image(base64)`, a PNG or JPEG, add context. `.score()` and `.box()` ask too.
 - Nothing is sent before `run()`. All questions travel in one request.
 - Network errors, 429 and 5xx are retried twice. Failures reject with a `JudgyError`.
 
