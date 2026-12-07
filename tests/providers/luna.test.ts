@@ -1,15 +1,7 @@
-import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-
-const respond = (body: unknown, status = 200) =>
-	spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(body, { status }));
-
-const sent = (fetch: ReturnType<typeof respond>) => {
-	const [url, init] = fetch.mock.calls[0] ?? [];
-	return { url, headers: init?.headers, body: JSON.parse(`${init?.body}`) };
-};
-
-afterEach(() => mock.restore());
+import type { Chain } from '../../index.ts';
+import { respond, sent } from '../fetch.ts';
 
 const ticket = (log?: () => void) =>
 	Judgy.luna('key', 'gpt-6-luna', { log })
@@ -34,7 +26,7 @@ test('sends a Decisions request and reads its answers', async () => {
 			{ type: 'choice', name: 'q1', choice: 'approve', probabilities: choices },
 			{ type: 'score', name: 'q2', score: 0.8, probabilities: levels }
 		],
-		usage: { input_tokens: 120, output_tokens: 0, total_tokens: 120 }
+		usage: { input_tokens: 120 }
 	});
 	const log = mock();
 	expect(await ticket(log)).toEqual({
@@ -70,7 +62,10 @@ test('sends a Decisions request and reads its answers', async () => {
 	});
 });
 
-test('rejects an HTTP error with its status', async () => {
-	respond({ error: { message: 'Invalid key.' } }, 401);
-	await expect(ticket()).rejects.toMatchObject({ name: 'JudgyError', status: 401 });
+test('rejects past 400 questions before sending', async () => {
+	const fetch = respond({});
+	let chain: Chain<object> = Judgy.luna('key', 'gpt-6-luna').context('The mug arrived cracked.');
+	for (let index = 0; index <= 400; index++) chain = chain.bool(`q${index}`, 'Damaged?');
+	await expect(chain.run()).rejects.toThrow('luna takes at most 400 questions, got 401.');
+	expect(fetch).not.toHaveBeenCalled();
 });

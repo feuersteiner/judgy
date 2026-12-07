@@ -12,7 +12,11 @@
 - `index.ts` exports values. `types.ts` exports types.
 - One folder per concern, with `index.ts`, and `types.ts` when it has types.
 - One folder per function under `functions/`, with `index.ts` and `doc.ts`.
-- Providers are plain objects that follow their official API reference.
+- Providers are plain objects. Read their official reference before changing a mapping:
+  - Jev: https://docs.typesafe.ai/api/system-one
+  - Luna: https://developers.openai.com/api/docs/guides/decisions
+  - Gemini: https://aistudio.google.com/api-reference/decisions and its guide, `/docs/decisions-api`
+  - Clef: https://developers.cloudflare.com/workers-ai/models/clef/
 - Tests call only the public API, through the root `index.ts`.
 - One test file per public function or provider, under `tests/`.
 - Keep the code minimal: nothing the spec does not need.

@@ -20,7 +20,7 @@ export default defineConfig(
 	{
 		files: sourceFiles,
 		languageOptions: { globals: { ...globals.node } },
-		linterOptions: { reportUnusedDisableDirectives: 'error' },
+		linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
 		rules: sharedRules
 	},
 	{

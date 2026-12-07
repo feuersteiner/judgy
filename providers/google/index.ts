@@ -1,3 +1,4 @@
+import { JudgyError } from '../../errors.ts';
 import type { Part } from '../../questions/types.ts';
 import { imageFormat } from '../image.ts';
 import { answers } from '../jev/answers.ts';
@@ -20,11 +21,14 @@ export const google = (key: string, model: string) =>
 		},
 		{
 			request: (context, asked) => ({
-				body: { model, input: context.map(input), questions: questions(asked) }
+				model,
+				input: context.map(input),
+				questions: questions(asked, '')
 			}),
-			reply: (json, asked, name) => ({
-				answers: answers(json.answers, asked, name),
-				tokens: json.usage.total_tokens
-			})
+			reply: (json, asked) => {
+				const blocked = json.prompt_feedback?.block_reason;
+				if (blocked) throw new JudgyError(`google blocked the input: ${blocked}.`);
+				return { answers: answers(json.answers, asked), tokens: json.usage?.total_tokens };
+			}
 		}
 	);
