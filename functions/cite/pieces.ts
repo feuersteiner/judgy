@@ -9,7 +9,9 @@ const patterns = {
 };
 
 const fit = (source: string): keyof typeof patterns =>
-	source.length / source.split('\n').length > chunk ? 'chunk' : 'line';
+	source.length / source.split('\n').filter((line) => line.trim()).length > chunk
+		? 'chunk'
+		: 'line';
 
 export const pieces = (source: string, by = fit(source)) => {
 	const found: Piece[] = [];
