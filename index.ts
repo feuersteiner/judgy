@@ -47,7 +47,7 @@ export class Judgy {
 	context = (text: string) => context(this.client, text);
 
 	/** Asks the question about each item, in parallel, and resolves to `{ key: answer }`. */
-	map = <Q extends Question>(items: Items, question: Q) => map(this.client, items, question);
+	map = <Kind extends Question>(items: Items, question: Kind) => map(this.client, items, question);
 
 	/** Keeps the items where the predicate is `yes`, as `{ key: text }`. */
 	filter = (items: Items, predicate: string) => filter(this.client, items, predicate);

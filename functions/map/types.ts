@@ -8,11 +8,11 @@ import type {
 	ScoreQuestion
 } from '../../questions/types.ts';
 
-export type AnswerOf<Q extends Question> =
-	Q extends ChoiceQuestion<infer O extends string>
-		? ChoiceAnswer<O>
-		: Q extends BoolQuestion
+export type AnswerOf<Kind extends Question> =
+	Kind extends ChoiceQuestion<infer Option extends string>
+		? ChoiceAnswer<Option>
+		: Kind extends BoolQuestion
 			? Answer<boolean>
-			: Q extends ScoreQuestion
+			: Kind extends ScoreQuestion
 				? Answer<number>
 				: Answer<Box>;
