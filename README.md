@@ -37,10 +37,10 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 
 ## Functions
 
-- map(items, question): `{ key: answer }`, one request per item, in parallel.
-- filter(items, predicate): `{ key: text }` of the items where the predicate is `yes`.
-- some(items, predicate): `true` when the predicate is `yes` for at least one item.
-- every(items, predicate): `true` when the predicate is `yes` for every item.
+- map(items, question): Asks one question about each item. One request per item, in parallel.
+- filter(items, predicate): Keeps the items where the predicate is `yes`.
+- some(items, predicate): Tells whether the predicate is `yes` for at least one item.
+- every(items, predicate): Tells whether the predicate is `yes` for all items.
 
 ## Providers
 
