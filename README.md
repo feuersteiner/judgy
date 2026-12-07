@@ -63,7 +63,8 @@ Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 
 ## Reference
 
-The full reference is in `llms.txt`, and exported as data from `judgy/docs`.
+`llms.txt` is this README with each function's full reference and examples.
+`judgy/docs` exports those function docs as data.
 
 ## License
 

@@ -1,22 +1,27 @@
 import { docs } from './docs.ts';
-import { description } from './package.json';
 
 const section = /## Functions\n[\s\S]*?\n(?=## )/;
 const readme = await Bun.file('README.md').text();
 if (!section.test(readme)) throw new Error('README.md needs a Functions section before another.');
+const swap = (body: string) => readme.replace(section, () => `## Functions\n\n${body}\n\n`);
+const fence = (lines: readonly string[]) => ['```ts', ...lines, '```'].join('\n');
 
-const functions = docs.map(({ signature, summary }) => `- ${signature}: ${summary}`).join('\n');
-await Bun.write(
-	'README.md',
-	readme.replace(section, () => `## Functions\n\n${functions}\n\n`)
-);
-
+const setup = [
+	"import { bool, choice } from 'judgy';",
+	"const tickets = { t1: 'The mug arrived cracked.', t2: 'Love it!', t3: 'Site is down!' };",
+	"const email = '… Guaranteed to double your conversions in 30 days. …';"
+];
 const reference = docs.map(({ signature, summary, returns, examples }) =>
 	[
-		`## ${signature}`,
+		`### ${signature}`,
 		summary,
 		`Returns: ${returns}`,
-		...examples.map(({ code, result }) => `${code}\n// ${result}`)
+		fence(examples.flatMap(({ code, result }) => [code, `// ${result}`]))
 	].join('\n\n')
 );
-await Bun.write('llms.txt', `${['# judgy', description, ...reference].join('\n\n')}\n`);
+
+await Bun.write('llms.txt', swap(['The examples use:', fence(setup), ...reference].join('\n\n')));
+await Bun.write(
+	'README.md',
+	swap(docs.map(({ signature, summary }) => `- ${signature}: ${summary}`).join('\n'))
+);

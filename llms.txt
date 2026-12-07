@@ -1,120 +1,200 @@
-# judgy
+# 💅 judgy
 
 Lodash for System One: array functions where the predicate is a sentence.
 
-## map(items, question)
+[![npm](https://img.shields.io/npm/v/judgy?logo=npm)](https://www.npmjs.com/package/judgy)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/kESK4bgEPW)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+```sh
+npm install judgy
+```
+
+## Run
+
+```ts
+import { Judgy } from 'judgy';
+
+const judgy = Judgy.jev(key, 'jev-latest', { yes: 0.7, no: 0.3 });
+
+const { damaged, action } = await judgy
+	.context(ticket)
+	.bool('damaged', 'Does the customer report a damaged item?')
+	.choice('action', 'What should we do?', ['approve', 'reject', 'escalate'])
+	.run();
+
+damaged; // { value: true, probability: 0.97 }
+action; // { value: 'approve', probability: 0.93, probabilities: { … } }
+```
+
+- `yes` (0.7) and `no` (0.3) are the two thresholds. `no` must be below `yes`.
+- `.text()` and `.image(base64)`, a PNG or JPEG, add context. `.score()` and `.box()` ask too.
+- Nothing is sent before `run()`. All questions travel in one request.
+- Network errors, 429 and 5xx are retried twice. Failures reject with a `JudgyError`.
+- `bool`, `choice`, `score` and `box` make the question that `map` asks.
+
+## Functions
+
+The examples use:
+
+```ts
+import { bool, choice } from 'judgy';
+const tickets = { t1: 'The mug arrived cracked.', t2: 'Love it!', t3: 'Site is down!' };
+const email = '… Guaranteed to double your conversions in 30 days. …';
+```
+
+### map(items, question)
 
 Asks one question about each item. One request per item, in parallel.
 
 Returns: A dict `{ key: Answer }`, where an answer is `{ value, probability }`.
 
+```ts
 await judgy.map(tickets, bool('Is the customer unhappy?'));
 // { t1: { value: true, probability: 0.98 }, t2: { value: false, probability: 0.02 }, t3: { value: true, probability: 0.95 } }
-
 await judgy.map(tickets, choice('What is it about?', ['damage', 'outage', 'praise']));
 // { t1: { value: 'damage', probability: 0.95 }, t2: { … }, t3: { … } }
+```
 
-## filter(items, predicate)
+### filter(items, predicate)
 
 Keeps the items where the predicate is `yes`.
 
 Returns: A dict `{ key: text }`: the kept items under their keys.
 
+```ts
 await judgy.filter(tickets, 'The customer is unhappy.');
 // { t1: 'The mug arrived cracked.', t3: 'Site is down!' }
+```
 
-## some(items, predicate)
+### some(items, predicate)
 
 Tells whether the predicate is `yes` for at least one item.
 
 Returns: `boolean`: true when the predicate is `yes` for at least one item.
 
+```ts
 await judgy.some(tickets, 'The customer is unhappy.');
 // true
+```
 
-## every(items, predicate)
+### every(items, predicate)
 
 Tells whether the predicate is `yes` for all items.
 
 Returns: `boolean`: true when the predicate is `yes` for all items.
 
+```ts
 await judgy.every(tickets, 'The customer is unhappy.');
 // false
+```
 
-## find(items, description)
+### find(items, description)
 
 Picks the item that fits best, compared with the others in one request.
 
 Returns: A pair `[key, text]`, or `undefined` when none fits.
 
+```ts
 await judgy.find(tickets, 'A problem with the website.');
 // ['t3', 'Site is down!']
-
 await judgy.find(tickets, 'A question about an invoice.');
 // undefined
+```
 
-## findAll(items, description)
+### findAll(items, description)
 
 Same single request as `find`, but keeps every item that fits.
 
 Returns: A list of pairs `[key, text]`, best first. Empty when none fits.
 
+```ts
 await judgy.findAll(tickets, 'Something went wrong for the customer.');
 // [['t3', 'Site is down!'], ['t1', 'The mug arrived cracked.']]
+```
 
-## rank(items, criterion)
+### rank(items, criterion)
 
 Scores each item against the criterion, then sorts. One parallel request per item.
 
 Returns: A list of pairs `[key, text]`: all the items, best first.
 
+```ts
 await judgy.rank(tickets, 'Needs an answer today.');
 // [['t3', 'Site is down!'], ['t1', 'The mug arrived cracked.'], ['t2', 'Love it!']]
+```
 
-## rank(text, options)
+### rank(text, options)
 
 Ranks options against one text. One Choice, sorted by probability.
 
 Returns: `string[]`: all the options, most fitting first.
 
+```ts
 await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);
 // ['damage', 'delay', 'billing']
+```
 
-## tag(text, tags)
+### tag(text, tags)
 
 Says which tags apply, one yes/no per tag, all in one request.
 
 Returns: `string[]`: the names of the tags that are `yes`, in the order given.
 
+```ts
 await judgy.tag('The mug arrived cracked and a week late.', { damage: 'The item arrived broken.', delay: 'The item arrived late.', billing: 'About a charge or a refund.' });
 // ['damage', 'delay']
+```
 
-## match(a, b, as?)
+### match(a, b, as?)
 
 Rates two texts as same, related or different. `as` defines same.
 
 Returns: `{ value: 'same' | 'related' | 'different', probability: number }`. `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.
 
+```ts
 await judgy.match('Acme Inc., 12 Main St', 'ACME Incorporated, Main Street 12', 'the same company');
 // { value: 'same', probability: 0.96 }
-
 await judgy.match('Abbey Road (1969)', 'Abbey Road (2019 remaster)', 'the same album');
 // { value: 'related', probability: 0.81 }
+```
 
-## cite(text, statement, { against, by }?)
+### cite(text, statement, { against, by }?)
 
 Finds the exact passage that proves the statement.
 
 Returns: `{ text, start, end, line, probability }`, or `undefined` when nothing proves it. `text` is always `source.slice(start, end)`; `line` is 1-based.
 
+```ts
 await judgy.cite(email, 'The text promises a result.');
 // { text: 'Guaranteed to double your conversions in 30 days.', start: 212, end: 261, line: 4, probability: 0.93 }
-
 await judgy.cite(email, 'The text mentions a refund.');
 // undefined
-
 await judgy.cite(email, 'The text promises no result.', { against: true });
 // the passage that breaks the statement (what a linter needs)
-
 await judgy.cite(email, 'The text promises a result.', { by: 'chunk' });
 // the same search on sentence chunks; without `by`, judgy picks 'line' or 'chunk'
+```
+
+## Providers
+
+```ts
+Judgy.jev(key, 'jev-latest'); // Jev, by TypeSafe
+Judgy.luna(key, 'gpt-6-luna'); // GPT Luna decisions, by OpenAI
+Judgy.google(key, 'gemini-decision-1'); // Gemini decisions, by Google
+Judgy.clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
+Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
+```
+
+- Each takes an optional `{ yes, no, log }` last. Only Jev answers `box`.
+- `new Judgy(provider)` takes your own: an object with a `name` and an `answer` function.
+- `answer(context, questions)` sends one request and returns `{ answers }` by key.
+
+## Reference
+
+`llms.txt` is this README with each function's full reference and examples.
+`judgy/docs` exports those function docs as data.
+
+## License
+
+MIT
