@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import type { Provider, Question, TextPart } from '../../index.ts';
+import type { Provider, Question, TextInputContext } from '../../index.ts';
 
 const claim = 'Guaranteed to double your conversions in 30 days.';
 const email = `Hi Sam,\n\nThanks for the call.\n${claim}\nBest, Alex`;
@@ -18,7 +18,10 @@ const quoting = (word: string, proves = 0.95) => {
 		name: 'fake',
 		answer: mock<Provider['answer']>(async ([part], questions) => ({
 			answers: Object.fromEntries(
-				Object.entries(questions).map(([key, q]) => [key, answer(q, (part as TextPart).text)])
+				Object.entries(questions).map(([key, q]) => [
+					key,
+					answer(q, (part as TextInputContext).text)
+				])
 			)
 		}))
 	};

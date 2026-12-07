@@ -4,10 +4,10 @@ import type { BoolQuestion, BoxQuestion, ChoiceQuestion, ScoreQuestion } from '.
 export const bool = (prompt: string): BoolQuestion => ({ kind: 'bool', prompt });
 
 /** A question whose answer is one of the options. */
-export const choice = <O extends string>(
+export const choice = <Option extends string>(
 	prompt: string,
-	options: readonly O[]
-): ChoiceQuestion<O> => ({ kind: 'choice', prompt, options });
+	options: Readonly<Record<Option, string>>
+): ChoiceQuestion<Option> => ({ kind: 'choice', prompt, options });
 
 /** A question whose answer is one of the levels, lowest first. */
 export const score = (prompt: string, levels: readonly string[]): ScoreQuestion => ({

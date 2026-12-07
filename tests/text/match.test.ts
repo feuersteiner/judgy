@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import { reply } from '../fake.ts';
+import { answering } from '../fake.ts';
 
-const level = (value: number, probability: number) => reply(() => ({ value, probability }));
+const level = (value: number, probability: number) => answering(() => ({ value, probability }));
 
 test('says two texts are the same', async () => {
 	const judgy = new Judgy(level(2, 0.96));
@@ -20,4 +20,9 @@ test('says two texts are related', async () => {
 	expect(
 		await judgy.match('Abbey Road (1969)', 'Abbey Road (2019 remaster)', 'the same album')
 	).toEqual({ value: 'related', probability: 0.81 });
+});
+
+test('hands a refusal back as is', async () => {
+	const judgy = new Judgy(answering(() => ({ refused: 'safety' })));
+	expect(await judgy.match('Acme Inc.', 'ACME Incorporated')).toEqual({ refused: 'safety' });
 });
