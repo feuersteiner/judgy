@@ -73,6 +73,9 @@ export const typeScriptRules = {
 		{ '**/*.ts': '+([a-z])' },
 		{ ignoreMiddleExtensions: true }
 	],
-	'check-file/folder-naming-convention': ['error', { '**/src/**/': 'KEBAB_CASE' }],
+	'check-file/folder-naming-convention': [
+		'error',
+		{ '{providers,questions,requests,functions,tests}/**/': 'KEBAB_CASE' }
+	],
 	'judgy/max-directory-files': ['error', { max: 5 }]
 };

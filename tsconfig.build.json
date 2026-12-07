@@ -4,11 +4,20 @@
 		"noEmit": false,
 		"declaration": true,
 		"rewriteRelativeImportExtensions": true,
-		"rootDir": "src",
+		"rootDir": ".",
 		"outDir": "dist",
 		"allowJs": false,
 		"lib": ["ESNext", "DOM"],
 		"types": []
 	},
-	"include": ["src"]
+	"include": [
+		"index.ts",
+		"types.ts",
+		"docs.ts",
+		"errors.ts",
+		"providers",
+		"questions",
+		"requests",
+		"functions"
+	]
 }
