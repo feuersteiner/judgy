@@ -2,11 +2,10 @@ import { imageFormat } from '../image.ts';
 import { questions } from '../jev/questions.ts';
 import { systemone } from '../jev/systemone.ts';
 import { provider } from '../provider.ts';
-import type { ClefReply } from './types.ts';
+import type { ClefResponse } from './types.ts';
 
-export const clef = (key: string, model: string, accountId: string) => {
-	const { reply } = systemone(model);
-	return provider<ClefReply>(
+export const clef = (key: string, model: string, accountId: string) =>
+	provider<ClefResponse>(
 		{
 			name: 'clef',
 			url: `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/cloudflare/${model}`,
@@ -28,7 +27,6 @@ export const clef = (key: string, model: string, accountId: string) => {
 					...(images.length > 0 && { images })
 				};
 			},
-			reply: (json, asked) => reply(json.result, asked)
+			response: (json, asked) => systemone(model).response(json.result, asked)
 		}
 	);
-};

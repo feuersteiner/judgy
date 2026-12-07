@@ -8,5 +8,6 @@ export const match = async (client: Client, a: string, b: string, as = 'about th
 		.text(`Text B: ${b}`)
 		.score('verdict', `Are text A and text B ${as}?`, levels)
 		.run();
+	if ('refused' in verdict) return verdict;
 	return { value: levels[verdict.value]!, probability: verdict.probability };
 };

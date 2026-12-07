@@ -53,7 +53,7 @@ export class Judgy {
 	context = (text: string) => context(this.client, text);
 
 	/** Asks the question about each item, in parallel, and resolves to `{ key: answer }`. */
-	map = <Q extends Question>(items: Items, question: Q) => map(this.client, items, question);
+	map = <Kind extends Question>(items: Items, question: Kind) => map(this.client, items, question);
 
 	/** Keeps the items where the predicate is `yes`, as `{ key: text }`. */
 	filter = (items: Items, predicate: string) => filter(this.client, items, predicate);
@@ -71,7 +71,7 @@ export class Judgy {
 	findAll = (items: Items, description: string) => findAll(this.client, items, description);
 
 	/** Sorts the items by the criterion, or the options against the text, best first. */
-	rank = ((first: Items | string, second: string | readonly string[]) =>
+	rank = ((first: Items | string, second: string | Record<string, string>) =>
 		rank(this.client, first, second)) as Rank;
 
 	/** The names of the tags that are `yes` for the text, in the order given. One request. */
