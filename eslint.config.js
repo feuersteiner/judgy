@@ -21,17 +21,18 @@ export default defineConfig(
 		files: sourceFiles,
 		languageOptions: { globals: { ...globals.node } },
 		linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
+		plugins: { local: localPlugin },
 		rules: sharedRules
 	},
 	{
 		files: typeScriptFiles,
 		ignores: ['**/*.d.ts'],
-		plugins: { 'check-file': checkFile, local: localPlugin },
+		plugins: { 'check-file': checkFile },
 		rules: typeScriptRules
 	},
 	{
 		// Public functions keep their JSDoc block where they are declared.
-		files: ['src/index.ts', 'src/questions/**/*.ts'],
+		files: ['src/index.ts', 'src/utils/context.ts', 'src/questions/**/*.ts'],
 		rules: { 'local/comments': ['error', { jsdoc: true }] }
 	}
 );
