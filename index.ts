@@ -1,5 +1,6 @@
 import { JudgyError } from './errors.ts';
 import type { Provider } from './providers/types.ts';
+import { context } from './questions/index.ts';
 import type { Client, Options } from './requests/types.ts';
 
 export class Judgy {
@@ -9,6 +10,9 @@ export class Judgy {
 		if (no >= yes) throw new JudgyError(`no (${no}) must be below yes (${yes}).`);
 		this.client = { provider, yes, no, log };
 	}
+
+	/** Starts a chain of questions about the text. Nothing is sent before `run()`. */
+	context = (text: string) => context(this.client, text);
 }
 
 export { JudgyError };
