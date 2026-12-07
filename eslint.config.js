@@ -28,5 +28,10 @@ export default defineConfig(
 		ignores: ['**/*.d.ts'],
 		plugins: { 'check-file': checkFile, local: localPlugin },
 		rules: typeScriptRules
+	},
+	{
+		// Public functions keep their JSDoc block where they are declared.
+		files: ['index.ts', 'questions/**/*.ts'],
+		rules: { 'local/comments': ['error', { jsdoc: true }] }
 	}
 );

@@ -69,11 +69,33 @@ const directoryFiles = {
 	})
 };
 
+/** @type {import('eslint').Rule.RuleModule} */
+const comments = {
+	meta: {
+		schema: [{ type: 'object', properties: { jsdoc: { type: 'boolean' } } }],
+		messages: {
+			comment:
+				'Delete the comment and let the names explain the code. Only a public function takes a JSDoc block.'
+		}
+	},
+	create: (context) => {
+		const jsdoc = context.options[0]?.jsdoc;
+		return {
+			Program: () => {
+				for (const comment of context.sourceCode.getAllComments())
+					if (!jsdoc || comment.type !== 'Block' || !comment.value.startsWith('*'))
+						context.report({ loc: comment.loc, messageId: 'comment' });
+			}
+		};
+	}
+};
+
 export const localPlugin = {
 	rules: {
 		'file-length': fileLength,
 		'type-location': typeLocation,
-		'directory-files': directoryFiles
+		'directory-files': directoryFiles,
+		comments
 	}
 };
 
@@ -117,6 +139,7 @@ export const typeScriptRules = {
 	'local/file-length': 'error',
 	'local/type-location': 'error',
 	'local/directory-files': 'error',
+	'local/comments': 'error',
 	'@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
 	'check-file/filename-naming-convention': [
 		'error',
