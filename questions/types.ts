@@ -1,14 +1,14 @@
-export interface TextPart {
+export interface TextInputContext {
 	readonly type: 'text';
 	readonly text: string;
 }
 
-export interface ImagePart {
+export interface ImageInputContext {
 	readonly type: 'image';
 	readonly base64: string;
 }
 
-export type Part = TextPart | ImagePart;
+export type InputContext = TextInputContext | ImageInputContext;
 
 export interface BoolQuestion {
 	readonly kind: 'bool';
