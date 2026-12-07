@@ -1,11 +1,14 @@
 import { docs } from './docs.ts';
 import { description } from './package.json';
 
-const functions = docs.map(({ signature, summary }) => `- ${signature}: ${summary}`).join('\n');
+const section = /## Functions\n[\s\S]*?\n(?=## )/;
 const readme = await Bun.file('README.md').text();
+if (!section.test(readme)) throw new Error('README.md needs a Functions section before another.');
+
+const functions = docs.map(({ signature, summary }) => `- ${signature}: ${summary}`).join('\n');
 await Bun.write(
 	'README.md',
-	readme.replace(/## Functions\n[\s\S]*?\n(?=## )/, `## Functions\n\n${functions}\n\n`)
+	readme.replace(section, () => `## Functions\n\n${functions}\n\n`)
 );
 
 const reference = docs.map(({ signature, summary, returns, examples }) =>
