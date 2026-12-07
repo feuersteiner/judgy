@@ -1,6 +1,6 @@
 # 💅 judgy
 
-A tiny, zero-dependency router for System 1 decision models.
+Lodash for System One: zero-dependency utility and array functions where the predicate is a sentence.
 
 [![npm](https://img.shields.io/npm/v/judgy?logo=npm)](https://www.npmjs.com/package/judgy)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/kESK4bgEPW)
@@ -13,32 +13,116 @@ npm install judgy
 ## Run
 
 ```ts
-import { context, createJudgy, question } from 'judgy';
+import { Judgy } from 'judgy';
 
-const judgy = createJudgy().jev(process.env.TYPESAFE_AI_API_KEY ?? '', 'jev-latest');
+const judgy = Judgy.jev(key, 'jev-latest', { yes: 0.7, no: 0.3, log: console.log });
 
-const ticket = context().text('The mug arrived with a big crack. I need a replacement by Friday.');
+const { damaged, action } = await judgy
+	.context(ticket)
+	.bool('damaged', 'Does the customer report a damaged item?')
+	.choice('action', 'What should we do?', ['approve', 'reject', 'escalate'])
+	.run();
+```
 
-const answers = await judgy.run(ticket, [
-	question('damaged').ask('Does the customer report a damaged item?').bool(),
-	question('action').ask('What should we do?').choice('approve', 'reject', 'escalate'),
-	question('urgency').ask('How urgent is this?').score(['This week.', 'Today.', 'Within the hour.'])
-]);
+- Options: `yes` (0.7), `no` (0.3), between is `unsure`; `log` gets requests, tokens, durations.
+- `.text()`, `.image(base64)` add context. `.score()` asks too; `.box()` gives `top`, `bottom`, `left`, `right`.
+- Each step names its key and types the result. Answers are `{ value, probability }`.
+- Sent on `run()` or await, all questions in one request. Two retries, then `JudgyError`.
 
-if (answers.damaged.ok) answers.damaged.value; // boolean
-if (answers.action.ok) answers.action.value; // 'approve' | 'reject' | 'escalate'
-if (answers.urgency.ok) answers.urgency.value; // 0 to 2
+## Functions
+
+```ts
+const tickets = { t1: 'The mug arrived cracked.', t2: 'Love it!', t3: 'Site is down!' };
+```
+
+### map
+
+```ts
+await judgy.map(tickets, bool('Is the customer unhappy?')); // one request per item
+// { t1: { value: true, probability: 0.98 }, t2: { value: false, probability: 0.02 }, t3: { … } }
+```
+
+### filter
+
+```ts
+await judgy.filter(tickets, 'The customer is unhappy.');
+// { t1: 'The mug arrived cracked.', t3: 'Site is down!' }
+```
+
+### some
+
+```ts
+await judgy.some(tickets, 'The customer is unhappy.'); // true
+```
+
+### every
+
+```ts
+await judgy.every(tickets, 'The customer is unhappy.'); // false
+```
+
+### find
+
+```ts
+await judgy.find(tickets, 'A problem with the website.'); // ['t3', 'Site is down!']
+await judgy.find(tickets, 'A question about an invoice.'); // undefined
+```
+
+### findAll
+
+```ts
+await judgy.findAll(tickets, 'Something went wrong for the customer.');
+// [['t3', 'Site is down!'], ['t1', 'The mug arrived cracked.']]
+```
+
+### rank
+
+```ts
+await judgy.rank(tickets, 'Needs an answer today.');
+// [['t3', 'Site is down!'], ['t1', 'The mug arrived cracked.'], ['t2', 'Love it!']]
+await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);
+// ['damage', 'delay', 'billing']
+```
+
+### tag
+
+```ts
+await judgy.tag(tickets.t1, { damage: 'Arrived broken.', delay: 'Arrived late.' });
+// ['damage']
+```
+
+### match
+
+```ts
+await judgy.match('Acme Inc., 12 Main St', 'ACME Incorporated, Main Street 12', 'the same company');
+// { value: 'same', probability: 0.96 }
+await judgy.match('Abbey Road (1969)', 'Abbey Road (2019 remaster)', 'the same album');
+// { value: 'related', probability: 0.81 }
+```
+
+### cite
+
+```ts
+await judgy.cite(email, 'The text promises a result.');
+// { text: 'Guaranteed to double your conversions in 30 days.', start: 212, end: 261, line: 4, probability: 0.93 }
+await judgy.cite(email, 'The text mentions a refund.'); // undefined
+await judgy.cite(email, 'The text promises no result.', { against: true }); // the passage that breaks it
+await judgy.cite(email, 'The text promises a result.', { by: 'chunk' }); // 'line' or 'chunk' pieces
 ```
 
 ## Providers
 
 ```ts
-createJudgy().jev(key, 'jev-latest'); // Jev, by TypeSafe
-createJudgy().luna(key, 'gpt-6-luna'); // GPT Luna decisions, by OpenAI
-createJudgy().google(key, 'gemini-decision-1'); // Gemini decisions, by Google
-createJudgy().clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
+Judgy.jev(key, 'jev-latest'); // Jev, by TypeSafe
+Judgy.luna(key, 'gpt-6-luna'); // GPT Luna decisions, by OpenAI
+Judgy.google(key, 'gemini-decision-1'); // Gemini decisions, by Google
+Judgy.clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
+Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 ```
+
+- Each takes options last. Only Jev answers `box`. `judgy/docs` exports these docs.
+- `new Judgy(provider, options)` takes your own `{ answer(context, questions) }` object.
 
 ## License
 
-[MIT](LICENSE).
+MIT
