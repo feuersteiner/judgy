@@ -1,5 +1,6 @@
 export type * from './questions/types.ts';
-export type * from './providers/types.ts';
+export type { Provider, Reply } from './providers/types.ts';
+export type { CustomConfig } from './providers/custom/types.ts';
 export type { LogEntry, Options } from './requests/types.ts';
 
 export interface JudgyErrorOptions {
