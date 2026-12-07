@@ -4,7 +4,7 @@ const chunk = 300;
 
 const patterns = {
 	line: /\S(?:.*\S)?/g,
-	chunk: new RegExp(`\\S(?:.{0,${chunk - 2}}?[.!?](?=\\s|$)|.{0,${chunk - 2}}\\S)?`, 'gs')
+	chunk: new RegExp(`\\S(?:.{0,${chunk - 2}}?[.!?](?=\\s|$)|.{0,${chunk - 2}}\\S)?`, 'gsu')
 };
 
 const fit = (source: string): keyof typeof patterns =>
