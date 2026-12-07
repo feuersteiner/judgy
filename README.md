@@ -21,7 +21,7 @@ const judgy = new Judgy(provider, { yes: 0.7, no: 0.3 });
 ```
 
 - A provider is a plain object: a `name` and an `answer` function.
-- `yes` and `no` are the two thresholds. Between them is unsure.
+- `yes` (0.7) and `no` (0.3) are the two thresholds. `no` must be below `yes`.
 
 ## License
 
