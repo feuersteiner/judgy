@@ -26,7 +26,7 @@ const { damaged, action } = await judgy
 
 - Options: `yes` (0.7), `no` (0.3), between is `unsure`; `log` gets requests, tokens, durations.
 - `.text()`, `.image(base64)` add context. `.score()` asks too; `.box()` gives `top`, `bottom`, `left`, `right`.
-- Each step's key is typed. Answers are `{ value, probability }` or `{ refused }`.
+- Each step's key is typed. Answers: `{ kind, value, probability }` or `{ refused }`.
 - Sent on `run()` or await, all questions in one request. Two retries, then `JudgyError`.
 
 ## Functions
@@ -120,8 +120,8 @@ Judgy.clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
 Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 ```
 
-- Each takes options last. Only Jev answers `box`. `judgy/docs` exports these docs.
-- `new Judgy(provider, options)` takes your own `{ name, answer(context, questions) }` object.
+- Each takes options last. Only Jev answers `box`.
+- `new Judgy(provider, options)` takes your own `{ name, allowedInputs, run(context, questions) }` object.
 
 ## License
 
