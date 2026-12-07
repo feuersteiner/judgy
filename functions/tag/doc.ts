@@ -3,8 +3,7 @@ import type { Doc } from '../../types.ts';
 export default {
 	name: 'tag',
 	signature: 'tag(text, tags)',
-	summary:
-		'Says which tags apply. One yes/no per tag in one request, so several or none can apply.',
+	summary: 'Says which tags apply, one yes/no per tag, all in one request.',
 	returns: '`string[]`: the names of the tags that are `yes`, in the order given.',
 	examples: [
 		{
