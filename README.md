@@ -47,6 +47,8 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - match(a, b, as?): Rates two texts as same, related or different, where `as` defines same.
 - cite(text, statement, { against, by }?): Finds the exact passage that proves the statement.
 
+`llms.txt` is this README plus each function's full doc. `judgy/docs` exports those docs.
+
 ## Providers
 
 ```ts
@@ -58,13 +60,7 @@ Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 ```
 
 - Each takes an optional `{ yes, no, log }` last. Only Jev answers `box`.
-- `new Judgy(provider)` takes your own: an object with a `name` and an `answer` function.
-- `answer(context, questions)` sends one request and returns `{ answers }` by key.
-
-## Reference
-
-`llms.txt` is this README with each function's full reference and examples.
-`judgy/docs` exports those function docs as data.
+- `new Judgy(provider)` takes your own `{ name, answer(context, questions) }` returning `{ answers }`.
 
 ## License
 

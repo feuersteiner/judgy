@@ -21,11 +21,9 @@ const reference = docs.map(({ signature, summary, returns, examples }) =>
 );
 
 await Bun.write('llms.txt', swap(['The examples use:', fence(setup), ...reference].join('\n\n')));
-await Bun.write(
-	'README.md',
-	swap(
-		docs
-			.map(({ signature, summary }) => `- ${signature}: ${summary.replace(/\. .*/, '.')}`)
-			.join('\n')
-	)
+const lines = docs.map(
+	({ signature, summary }) => `- ${signature}: ${summary.replace(/\. .*/, '.')}`
 );
+const more =
+	"`llms.txt` is this README plus each function's full doc. `judgy/docs` exports those docs.";
+await Bun.write('README.md', swap([...lines, '', more].join('\n')));
