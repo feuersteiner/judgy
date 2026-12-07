@@ -17,5 +17,4 @@ export class Judgy {
 }
 
 export { JudgyError };
-export { bool, box, choice, score } from './questions/kinds.ts';
 export type * from './types.ts';

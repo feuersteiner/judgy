@@ -35,7 +35,6 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - `.text()` and `.image(base64)` add context. `.score()` and `.box()` ask too.
 - Nothing is sent before `run()`. All questions travel in one request.
 - A failed request is retried twice, then rejects with a `JudgyError`.
-- `bool`, `choice`, `score` and `box` are also exported as plain questions.
 
 ## License
 
