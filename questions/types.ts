@@ -43,6 +43,10 @@ export interface ChoiceAnswer<Option extends string = string> extends Answer<Opt
 	readonly probabilities: Readonly<Record<Option, number>>;
 }
 
+export interface Refusal {
+	readonly refused: string;
+}
+
 export interface Box {
 	readonly top: number;
 	readonly bottom: number;

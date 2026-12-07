@@ -1,7 +1,7 @@
-import type { Answer, InputContext, Question } from '../questions/types.ts';
+import type { Answer, InputContext, Question, Refusal } from '../questions/types.ts';
 
 export interface ProviderResponse {
-	readonly answers: Readonly<Record<string, Answer<unknown>>>;
+	readonly answers: Readonly<Record<string, Answer<unknown> | Refusal>>;
 	readonly tokens?: number;
 }
 
