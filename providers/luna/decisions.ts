@@ -53,6 +53,7 @@ export const decisions = (model: string): Format<LunaResponse> => ({
 		const byName = Object.fromEntries(json.answers.map((answer) => [answer.name, answer]));
 		const answers = Object.entries(asked).map(([key, question], index) => {
 			const raw = byName[`q${index}`];
+			if (raw?.type === 'refusal') return [key, { refused: 'refusal' }];
 			if (raw?.type !== types[question.kind])
 				throw new JudgyError(`No ${question.kind} answer to "${key}".`);
 			return [key, read(question, raw)];
