@@ -1,17 +1,8 @@
-import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
+import { respond, sent } from '../fetch.ts';
 
 const png = 'iVBORw0KGgoAAAANSUhEUg==';
-
-const respond = (body: unknown, status = 200) =>
-	spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(body, { status }));
-
-const sent = (fetch: ReturnType<typeof respond>) => {
-	const [url, init] = fetch.mock.calls[0] ?? [];
-	return { url, headers: init?.headers, body: JSON.parse(`${init?.body}`) };
-};
-
-afterEach(() => mock.restore());
 
 const ticket = (log?: () => void) =>
 	Judgy.clef('key', 'clef', 'account', { log })
