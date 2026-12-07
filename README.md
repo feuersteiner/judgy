@@ -14,14 +14,28 @@ npm install judgy
 
 ```ts
 import { Judgy } from 'judgy';
+import type { Provider } from 'judgy';
 
-const provider = { name: 'my-model', answer: async () => ({ answers: {} }) };
-
+const provider: Provider = { name: 'my-model', answer: myModel };
 const judgy = new Judgy(provider, { yes: 0.7, no: 0.3 });
+
+const { damaged, action } = await judgy
+	.context(ticket)
+	.bool('damaged', 'Does the customer report a damaged item?')
+	.choice('action', 'What should we do?', ['approve', 'reject', 'escalate'])
+	.run();
+
+damaged; // { value: true, probability: 0.97 }
+action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 ```
 
 - A provider is a plain object: a `name` and an `answer` function.
+- `answer(context, questions)` sends one request and returns `{ answers }` by key.
 - `yes` and `no` are the two thresholds. Between them is unsure.
+- `.text()` and `.image(base64)` add context. `.score()` and `.box()` ask too.
+- Nothing is sent before `run()`. All questions travel in one request.
+- A failed request is retried twice, then rejects with a `JudgyError`.
+- `bool`, `choice`, `score` and `box` are also exported as plain questions.
 
 ## License
 
