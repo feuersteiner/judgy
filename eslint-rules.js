@@ -155,8 +155,5 @@ export const typeScriptRules = {
 		{ '**/*.ts': '+([a-z])' },
 		{ ignoreMiddleExtensions: true }
 	],
-	'check-file/folder-naming-convention': [
-		'error',
-		{ '{functions,providers,questions,requests,tests}/**/': 'KEBAB_CASE' }
-	]
+	'check-file/folder-naming-convention': ['error', { '**/': 'KEBAB_CASE' }]
 };
