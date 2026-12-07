@@ -1,34 +1,107 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
-const classSyntaxRestrictions = [
-	{
-		selector: 'PropertyDefinition[value.type="FunctionExpression"]',
-		message: 'Use an arrow function for callable class fields.'
-	}
-];
+const maxCodeLines = 70;
+const maxDirectoryFiles = 5;
 
-const typeLocationRestrictions = [
-	{
-		selector: 'TSInterfaceDeclaration',
-		message: 'Define interfaces in the types.ts beside the code that uses them.'
+/** @type {import('eslint').Rule.RuleModule} */
+const fileLength = {
+	meta: {
+		schema: [],
+		messages: {
+			tooLong: `Keep at most ${maxCodeLines} lines of code per file. Move the implementation into a folder named after this file, one business step per file, and export the main function from its index.ts.`
+		}
 	},
-	{
-		selector: 'TSTypeAliasDeclaration',
-		message: 'Define type aliases in the types.ts beside the code that uses them.'
+	create: (context) => ({
+		Program: (node) => {
+			const { sourceCode } = context;
+			const codeLines = new Set();
+			for (const token of sourceCode.getTokens(node)) {
+				const lastLine = token.loc.end.line - Number(token.loc.end.column === 0);
+				for (let line = token.loc.start.line; line <= lastLine; line++) {
+					if (!sourceCode.lines[line - 1].trim()) continue;
+					codeLines.add(line);
+					if (codeLines.size <= maxCodeLines) continue;
+					const start = { line, column: 0 };
+					context.report({ loc: { start, end: start }, messageId: 'tooLong' });
+					return;
+				}
+			}
+		}
+	})
+};
+
+/** @type {import('eslint').Rule.RuleModule} */
+const typeLocation = {
+	meta: {
+		schema: [],
+		messages: { location: 'Declare types in the types.ts beside the code that uses them.' }
+	},
+	create: (context) => {
+		if (path.basename(context.filename) === 'types.ts') return {};
+		return {
+			'TSInterfaceDeclaration, TSTypeAliasDeclaration': (node) =>
+				context.report({ node, messageId: 'location' })
+		};
 	}
-];
+};
+
+/** @type {import('eslint').Rule.RuleModule} */
+const directoryFiles = {
+	meta: {
+		schema: [],
+		messages: {
+			tooMany: `{{count}} .ts files in this directory; keep at most ${maxDirectoryFiles}. Group related files into subdirectories by concern.`
+		}
+	},
+	create: (context) => ({
+		Program: (node) => {
+			const names = readdirSync(path.dirname(context.filename));
+			const count = names.filter((name) => name.endsWith('.ts')).length;
+			if (count > maxDirectoryFiles)
+				context.report({
+					node,
+					loc: { line: 1, column: 0 },
+					messageId: 'tooMany',
+					data: { count }
+				});
+		}
+	})
+};
+
+export const localPlugin = {
+	rules: {
+		'file-length': fileLength,
+		'type-location': typeLocation,
+		'directory-files': directoryFiles
+	}
+};
 
 export const sharedRules = {
 	'func-style': ['error', 'expression'],
+	'arrow-body-style': ['error', 'as-needed'],
 	curly: ['error', 'multi'],
+	'no-else-return': ['error', { allowElseIf: false }],
+	'no-lonely-if': 'error',
 	'no-multiple-empty-lines': ['error', { max: 1, maxBOF: 0, maxEOF: 0 }],
-	'no-restricted-syntax': ['error', ...classSyntaxRestrictions],
+	'no-unneeded-ternary': 'error',
+	'no-useless-return': 'error',
+	'object-shorthand': 'error',
+	'no-restricted-syntax': [
+		'error',
+		{
+			selector: 'MethodDefinition[kind="method"]',
+			message: 'Use an arrow-function class field instead of a class method.'
+		},
+		{
+			selector: 'PropertyDefinition[value.type="FunctionExpression"]',
+			message: 'Use an arrow function for callable class fields.'
+		}
+	],
 	'padding-line-between-statements': [
 		'error',
 		{ blankLine: 'never', prev: 'import', next: 'import' }
 	],
-	'@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
 	'@typescript-eslint/consistent-type-imports': [
 		'error',
 		{ prefer: 'type-imports', fixStyle: 'separate-type-imports' }
@@ -40,39 +113,15 @@ export const sharedRules = {
 	]
 };
 
-export const typeLocationRules = {
-	'no-restricted-syntax': ['error', ...classSyntaxRestrictions, ...typeLocationRestrictions]
-};
-
-const maxDirectoryFiles = {
-	meta: {
-		type: 'suggestion',
-		schema: [{ type: 'object', properties: { max: { type: 'integer', minimum: 1 } } }]
-	},
-	create: (context) => ({
-		Program: (node) => {
-			const max = context.options[0]?.max ?? 5;
-			const directory = path.dirname(context.filename);
-			const count = readdirSync(directory).filter((name) => name.endsWith('.ts')).length;
-			if (count > max)
-				context.report({
-					node,
-					loc: { line: 1, column: 0 },
-					message: `${count} .ts files in this directory; keep at most ${max}. Group related files into subdirectories by concern.`
-				});
-		}
-	})
-};
-
-export const judgyPlugin = { rules: { 'max-directory-files': maxDirectoryFiles } };
-
 export const typeScriptRules = {
-	'max-lines': ['error', { max: 70, skipBlankLines: true, skipComments: true }],
+	'local/file-length': 'error',
+	'local/type-location': 'error',
+	'local/directory-files': 'error',
+	'@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
 	'check-file/filename-naming-convention': [
 		'error',
 		{ '**/*.ts': '+([a-z])' },
 		{ ignoreMiddleExtensions: true }
 	],
-	'check-file/folder-naming-convention': ['error', { '**/src/**/': 'KEBAB_CASE' }],
-	'judgy/max-directory-files': ['error', { max: 5 }]
+	'check-file/folder-naming-convention': ['error', { '**/src/**/': 'KEBAB_CASE' }]
 };
