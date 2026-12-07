@@ -15,10 +15,10 @@ export interface BoolQuestion {
 	readonly prompt: string;
 }
 
-export interface ChoiceQuestion<O extends string = string> {
+export interface ChoiceQuestion<Option extends string = string> {
 	readonly kind: 'choice';
 	readonly prompt: string;
-	readonly options: readonly O[];
+	readonly options: readonly Option[];
 }
 
 export interface ScoreQuestion {
@@ -34,13 +34,13 @@ export interface BoxQuestion {
 
 export type Question = BoolQuestion | ChoiceQuestion | ScoreQuestion | BoxQuestion;
 
-export interface Answer<T> {
-	readonly value: T;
+export interface Answer<Value> {
+	readonly value: Value;
 	readonly probability: number;
 }
 
-export interface ChoiceAnswer<O extends string = string> extends Answer<O> {
-	readonly probabilities: Readonly<Record<O, number>>;
+export interface ChoiceAnswer<Option extends string = string> extends Answer<Option> {
+	readonly probabilities: Readonly<Record<Option, number>>;
 }
 
 export interface Box {
