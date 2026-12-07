@@ -14,11 +14,11 @@ test('sorts the options against one text, most fitting first', async () => {
 	const probabilities = { billing: 0.02, damage: 0.9, delay: 0.08 };
 	const provider = reply(() => ({ value: 'damage', probability: 0.9, probabilities }));
 	const judgy = new Judgy(provider);
-	expect(await judgy.rank(tickets.t1, ['billing', 'damage', 'delay'])).toEqual([
+	expect(await judgy.rank(tickets.t1, { billing: '', damage: '', delay: '' })).toEqual([
 		'damage',
 		'delay',
 		'billing'
 	]);
-	expect(await judgy.rank(tickets.t1, [])).toEqual([]);
+	expect(await judgy.rank(tickets.t1, {})).toEqual([]);
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 });

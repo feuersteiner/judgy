@@ -5,7 +5,7 @@ import { reply, tickets } from '../fake.ts';
 const third = (fits: number) =>
 	reply((question) =>
 		question.kind === 'choice'
-			? { value: question.options[2], probability: 0.9 }
+			? { value: Object.keys(question.options)[2], probability: 0.9 }
 			: { value: fits >= 0.5, probability: fits }
 	);
 

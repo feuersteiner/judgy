@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { bool, Judgy } from '../../index.ts';
-import { fake, tickets } from '../fake.ts';
+import { blocked, fake, tickets } from '../fake.ts';
 
 test('answers the question about each item, one request per item', async () => {
 	const provider = fake();
@@ -12,4 +12,9 @@ test('answers the question about each item, one request per item', async () => {
 	expect(provider.answer.mock.calls.map(([context]) => context)).toEqual(
 		Object.values(tickets).map((text) => [{ type: 'text', text }])
 	);
+});
+
+test('hands a refusal back as the answer', async () => {
+	const answers = await new Judgy(fake()).map({ t4: blocked }, bool('Is the customer unhappy?'));
+	expect(answers).toEqual({ t4: { refused: 'safety' } });
 });

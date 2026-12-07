@@ -5,7 +5,12 @@ export const types = { bool: 'noul', choice: 'choice', score: 'score', box: 'box
 
 const criteria = (question: Question, blank: '' | null) => {
 	if (question.kind === 'choice')
-		return Object.fromEntries(question.options.map((option) => [option, blank]));
+		return Object.fromEntries(
+			Object.entries(question.options).map(([option, explanation]) => [
+				option,
+				explanation || blank
+			])
+		);
 	if (question.kind === 'score') return question.levels;
 	return undefined;
 };

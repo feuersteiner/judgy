@@ -1,15 +1,15 @@
 import { ask } from '../requests/index.ts';
 import type { Client } from '../requests/types.ts';
 import { bool, box, choice, score } from './kinds.ts';
-import type { Chain, Part, Question } from './types.ts';
+import type { Chain, InputContext, Question } from './types.ts';
 
-const chain = <A>(
+const chain = <Answers>(
 	client: Client,
-	parts: readonly Part[],
+	parts: readonly InputContext[],
 	questions: Readonly<Record<string, Question>>
-): Chain<A> => {
-	const add = <B>(key: string, question: Question) =>
-		chain<B>(client, parts, { ...questions, [key]: question });
+): Chain<Answers> => {
+	const add = <Next>(key: string, question: Question) =>
+		chain<Next>(client, parts, { ...questions, [key]: question });
 	return {
 		text: (text) => chain(client, [...parts, { type: 'text', text }], questions),
 		image: (base64) => chain(client, [...parts, { type: 'image', base64 }], questions),
@@ -17,7 +17,7 @@ const chain = <A>(
 		choice: (key, prompt, options) => add(key, choice(prompt, options)),
 		score: (key, prompt, levels) => add(key, score(prompt, levels)),
 		box: (key, prompt) => add(key, box(prompt)),
-		run: async () => (await ask(client, parts, questions)) as A
+		run: async () => (await ask(client, parts, questions)) as Answers
 	};
 };
 

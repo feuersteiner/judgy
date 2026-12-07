@@ -29,7 +29,11 @@ Build the context, ask one question at a time, send everything on `run()`:
 const { damaged, action } = await judgy
 	.context(ticket)
 	.bool('damaged', 'Does the customer report a damaged item?')
-	.choice('action', 'What should we do?', ['approve', 'reject', 'escalate'])
+	.choice('action', 'What should we do?', {
+		approve: 'Refund or replace the item.',
+		reject: 'Nothing is owed.',
+		escalate: ''
+	})
 	.run();
 
 damaged; // { value: true, probability: 0.97 }
@@ -40,7 +44,9 @@ action; // { value: 'approve', probability: 0.93 }
 - Four question steps: `bool`, `choice`, `score`, and `box` for images (where something is in the
   picture, as `top`, `bottom`, `left`, `right`). `box` is Jev only today.
 - Each step takes the key its answer comes back under. The result is typed from the chain.
+- `choice` takes options as `{ option: explanation }`: what each option means, or `''`.
 - All questions travel in one request. Each answer is `{ value, probability }`.
+- A provider may refuse a question. Its answer is then `{ refused: reason }`, and never `yes`.
 
 ## Array functions
 
@@ -60,7 +66,7 @@ const tickets = { t1: 'The mug arrived cracked.', t2: 'Love it!', t3: 'Site is d
 
 Asks one question about each item. Every function below is `map` plus plain code.
 
-- Returns a dict `{ key: Answer }`, where an answer is `{ value, probability }`.
+- Returns a dict `{ key: Answer }`, where an answer is `{ value, probability }` or a refusal.
 - One request per item, in parallel.
 
 ```ts
@@ -69,7 +75,7 @@ await judgy.map(tickets, bool('Is the customer unhappy?'));
 //      t2: { value: false, probability: 0.02 },
 //      t3: { value: true, probability: 0.95 } }
 
-await judgy.map(tickets, choice('What is it about?', ['damage', 'outage', 'praise']));
+await judgy.map(tickets, choice('What is it about?', { damage: '', outage: '', praise: '' }));
 // => { t1: { value: 'damage', probability: 0.95 }, t2: { … }, t3: { … } }
 ```
 
@@ -132,7 +138,7 @@ await judgy.findAll(tickets, 'Something went wrong for the customer.');
 
 Scores each item against the criterion, then sorts.
 
-- Returns a list of pairs `[key, text]`: all the items, best first.
+- Returns a list of pairs `[key, text]`: all the items, best first, refused ones last.
 - One request per item, in parallel.
 
 ```ts
@@ -148,10 +154,16 @@ These take one text, not a list.
 
 Ranks options against one text. One Choice, sorted by probability.
 
-- Returns `string[]`: all the options, most fitting first.
+- Takes options as `choice` does, `{ option: explanation }`.
+- Returns `string[]`: all the option names, most fitting first.
+- Rejects with a `JudgyError` that carries the reason when the provider refuses.
 
 ```ts
-await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);
+await judgy.rank('The mug arrived cracked.', {
+	billing: 'About a charge or a refund.',
+	damage: 'The item arrived broken.',
+	delay: 'The item arrived late.'
+});
 // => ['damage', 'delay', 'billing']
 ```
 
@@ -175,7 +187,7 @@ await judgy.tag('The mug arrived cracked and a week late.', {
 Says whether two texts are about the same thing. `as` says what "same" means; without it the model
 decides, and results drift.
 
-- Returns `{ value: 'same' | 'related' | 'different', probability: number }`.
+- Returns `{ value: 'same' | 'related' | 'different', probability: number }`, or the refusal.
 - `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.
 - One request, one Score with three levels.
 

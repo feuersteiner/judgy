@@ -13,7 +13,7 @@ export interface Usage {
 	readonly output_tokens: number;
 }
 
-export interface SystemOneReply {
+export interface SystemOneResponse {
 	readonly answers: Readonly<Record<string, SystemOneAnswer>>;
 	readonly usage?: Usage;
 }
