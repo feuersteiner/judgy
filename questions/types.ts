@@ -63,24 +63,24 @@ export interface Chain<Answers> {
 	readonly bool: <Key extends string>(
 		key: Key,
 		prompt: string
-	) => Chain<Answers & Record<Key, Answer<boolean>>>;
+	) => Chain<Answers & Record<Key, Answer<boolean> | Refusal>>;
 	/** Asks for one of the options, answered under `key`. */
 	readonly choice: <Key extends string, Option extends string>(
 		key: Key,
 		prompt: string,
 		options: Readonly<Record<Option, string>>
-	) => Chain<Answers & Record<Key, ChoiceAnswer<Option>>>;
+	) => Chain<Answers & Record<Key, ChoiceAnswer<Option> | Refusal>>;
 	/** Asks for one of the levels, lowest first, answered under `key`. */
 	readonly score: <Key extends string>(
 		key: Key,
 		prompt: string,
 		levels: readonly string[]
-	) => Chain<Answers & Record<Key, Answer<number>>>;
+	) => Chain<Answers & Record<Key, Answer<number> | Refusal>>;
 	/** Asks where something is in the image, answered under `key`. */
 	readonly box: <Key extends string>(
 		key: Key,
 		prompt: string
-	) => Chain<Answers & Record<Key, Answer<Box>>>;
+	) => Chain<Answers & Record<Key, Answer<Box> | Refusal>>;
 	/** Sends every question in one request and resolves to the answers. */
 	readonly run: () => Promise<Answers>;
 }
