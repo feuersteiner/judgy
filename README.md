@@ -27,8 +27,6 @@ damaged; // { value: true, probability: 0.97 }
 action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 ```
 
-- A provider is a plain object: a `name` and an `answer` function.
-- `answer(context, questions)` sends one request and returns `{ answers }` by key.
 - `yes` (0.7) and `no` (0.3) are the two thresholds. `no` must be below `yes`.
 - `.text()` and `.image(base64)`, a PNG or JPEG, add context. `.score()` and `.box()` ask too.
 - Nothing is sent before `run()`. All questions travel in one request.
@@ -59,7 +57,8 @@ Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 ```
 
 - Each takes an optional `{ yes, no, log }` last. Only Jev answers `box`.
-- `new Judgy(provider)` takes your own provider object.
+- `new Judgy(provider)` takes your own: an object with a `name` and an `answer` function.
+- `answer(context, questions)` sends one request and returns `{ answers }` by key.
 
 ## License
 
