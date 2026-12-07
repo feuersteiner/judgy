@@ -4,7 +4,8 @@ export default {
 	name: 'map',
 	signature: 'map(items, question)',
 	summary: 'Asks one question about each item. One request per item, in parallel.',
-	returns: 'A dict `{ key: Answer }`, where an answer is `{ value, probability }`.',
+	returns:
+		'A dict `{ key: Answer }`, where an answer is `{ value, probability }` or a refusal, `{ refused: reason }`.',
 	examples: [
 		{
 			code: "await judgy.map(tickets, bool('Is the customer unhappy?'));",

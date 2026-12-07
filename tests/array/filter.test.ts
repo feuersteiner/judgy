@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
-import { fake, tickets } from '../fake.ts';
+import { blocked, fake, tickets } from '../fake.ts';
 
-test('keeps the items where the predicate is yes', async () => {
-	expect(await new Judgy(fake()).filter(tickets, 'The customer is unhappy.')).toEqual({
+test('keeps the items where the predicate is yes, never a refused one', async () => {
+	const items = { ...tickets, t4: blocked };
+	expect(await new Judgy(fake()).filter(items, 'The customer is unhappy.')).toEqual({
 		t1: 'The mug arrived cracked.',
 		t3: 'Site is down!'
 	});
