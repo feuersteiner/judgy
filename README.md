@@ -25,17 +25,21 @@ action; // { value: 'approve', probability: 0.93, probabilities: { … } }
 - `yes` and `no` are the two thresholds. Between them is unsure.
 - `.text()` and `.image(base64)` add context. `.score()` and `.box()` (Jev only) ask too.
 - `run()` sends every question in one request, retried twice, else a `JudgyError`.
+- `bool`, `choice`, `score` and `box` make the question that `map` asks.
 
 ## Functions
 
-- map(items, question): `{ key: answer }`, in parallel. Questions: `bool(prompt)`, `choice`, `score`, `box`.
-- filter(items, predicate): `{ key: text }` of the items where the predicate is `yes`.
-- some(items, predicate) or every: `true` when the predicate is `yes` for any or all.
-- find(items, description) or findAll, in one request: best pair or `undefined`, or all fits.
-- rank(items, criterion) or rank(text, options): all pairs or options, best first.
-- tag(text, { name: description }): the names that are `yes`, in order, in one request.
-- match(a, b, as?): `same`, `related` or `different`, with a probability. `as` defines same.
-- cite(text, statement, { against }?): `{ text, start, end, line }` proving it, or `undefined`.
+- map(items, question): Asks one question about each item. One request per item, in parallel.
+- filter(items, predicate): Keeps the items where the predicate is `yes`.
+- some(items, predicate): Tells whether the predicate is `yes` for at least one item.
+- every(items, predicate): Tells whether the predicate is `yes` for all items.
+- find(items, description): Picks the item that fits best, comparing all items in one request.
+- findAll(items, description): Same single request as `find`, but keeps every item that fits.
+- rank(items, criterion): Scores each item against the criterion in parallel, then sorts them.
+- rank(text, options): Ranks options against one text. One Choice, sorted by probability.
+- tag(text, tags): Says which tags apply, one yes/no per tag, all in one request.
+- match(a, b, as?): Rates two texts as same, related or different. `as` defines same.
+- cite(text, statement, { against, by }?): Finds the exact passage that proves the statement.
 
 ## Providers
 
@@ -48,3 +52,7 @@ Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 ```
 
 - Each takes `{ yes, no, log }` last. `new Judgy(provider)` takes your own `Provider`.
+
+## Reference
+
+The full reference is in `llms.txt`, and exported as data from `judgy/docs`.

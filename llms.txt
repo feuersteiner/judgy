@@ -1,0 +1,120 @@
+# judgy
+
+Lodash for System One: array functions where the predicate is a sentence.
+
+## map(items, question)
+
+Asks one question about each item. One request per item, in parallel.
+
+Returns: A dict `{ key: Answer }`, where an answer is `{ value, probability }`.
+
+await judgy.map(tickets, bool('Is the customer unhappy?'));
+// { t1: { value: true, probability: 0.98 }, t2: { value: false, probability: 0.02 }, t3: { value: true, probability: 0.95 } }
+
+await judgy.map(tickets, choice('What is it about?', ['damage', 'outage', 'praise']));
+// { t1: { value: 'damage', probability: 0.95 }, t2: { … }, t3: { … } }
+
+## filter(items, predicate)
+
+Keeps the items where the predicate is `yes`.
+
+Returns: A dict `{ key: text }`: the kept items under their keys.
+
+await judgy.filter(tickets, 'The customer is unhappy.');
+// { t1: 'The mug arrived cracked.', t3: 'Site is down!' }
+
+## some(items, predicate)
+
+Tells whether the predicate is `yes` for at least one item.
+
+Returns: `boolean`: true when the predicate is `yes` for at least one item.
+
+await judgy.some(tickets, 'The customer is unhappy.');
+// true
+
+## every(items, predicate)
+
+Tells whether the predicate is `yes` for all items.
+
+Returns: `boolean`: true when the predicate is `yes` for all items.
+
+await judgy.every(tickets, 'The customer is unhappy.');
+// false
+
+## find(items, description)
+
+Picks the item that fits best, comparing all items in one request.
+
+Returns: A pair `[key, text]`, or `undefined` when none fits.
+
+await judgy.find(tickets, 'A problem with the website.');
+// ['t3', 'Site is down!']
+
+await judgy.find(tickets, 'A question about an invoice.');
+// undefined
+
+## findAll(items, description)
+
+Same single request as `find`, but keeps every item that fits.
+
+Returns: A list of pairs `[key, text]`, best first. Empty when none fits.
+
+await judgy.findAll(tickets, 'Something went wrong for the customer.');
+// [['t3', 'Site is down!'], ['t1', 'The mug arrived cracked.']]
+
+## rank(items, criterion)
+
+Scores each item against the criterion in parallel, then sorts them.
+
+Returns: A list of pairs `[key, text]`: all the items, best first.
+
+await judgy.rank(tickets, 'Needs an answer today.');
+// [['t3', 'Site is down!'], ['t1', 'The mug arrived cracked.'], ['t2', 'Love it!']]
+
+## rank(text, options)
+
+Ranks options against one text. One Choice, sorted by probability.
+
+Returns: `string[]`: all the options, most fitting first.
+
+await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);
+// ['damage', 'delay', 'billing']
+
+## tag(text, tags)
+
+Says which tags apply, one yes/no per tag, all in one request.
+
+Returns: `string[]`: the names of the tags that are `yes`, in the order given.
+
+await judgy.tag('The mug arrived cracked and a week late.', { damage: 'The item arrived broken.', delay: 'The item arrived late.', billing: 'About a charge or a refund.' });
+// ['damage', 'delay']
+
+## match(a, b, as?)
+
+Rates two texts as same, related or different. `as` defines same.
+
+Returns: `{ value: 'same' | 'related' | 'different', probability: number }`. `related` is the honest middle (a reissue, a branch, a newer version): the pile a person reviews.
+
+await judgy.match('Acme Inc., 12 Main St', 'ACME Incorporated, Main Street 12', 'the same company');
+// { value: 'same', probability: 0.96 }
+
+await judgy.match('Abbey Road (1969)', 'Abbey Road (2019 remaster)', 'the same album');
+// { value: 'related', probability: 0.81 }
+
+## cite(text, statement, { against, by }?)
+
+Finds the exact passage that proves the statement.
+
+Returns: `{ text, start, end, line, probability }`, or `undefined` when nothing proves it. `text` is always `source.slice(start, end)`; `line` is 1-based.
+
+await judgy.cite(email, 'The text promises a result.');
+// { text: 'Guaranteed to double your conversions in 30 days.', start: 212, end: 261, line: 4, probability: 0.93 }
+
+await judgy.cite(email, 'The text mentions a refund.');
+// undefined
+
+await judgy.cite(email, 'The text promises no result.', { against: true });
+// the passage that breaks the statement (what a linter needs)
+
+await judgy.cite(email, 'The text promises a result.', { by: 'chunk' });
+// the same search on sentence chunks; without `by`, judgy picks 'line' or 'chunk'
