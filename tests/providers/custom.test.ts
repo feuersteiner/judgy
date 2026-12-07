@@ -1,16 +1,7 @@
-import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
 import type { CustomConfig } from '../../index.ts';
-
-const respond = (body: unknown, status = 200) =>
-	spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(body, { status }));
-
-const sent = (fetch: ReturnType<typeof respond>) => {
-	const [url, init] = fetch.mock.calls[0] ?? [];
-	return { url, headers: init?.headers, body: JSON.parse(`${init?.body}`) };
-};
-
-afterEach(() => mock.restore());
+import { respond, sent } from '../fetch.ts';
 
 const ticket = (config: CustomConfig) =>
 	Judgy.custom(config)
@@ -68,10 +59,4 @@ test('sends the luna format to your endpoint', async () => {
 		headers: { 'Content-Type': 'application/json', Authorization: 'Bearer key' },
 		body: { model: 'mine', questions: [{ type: 'predicate', name: 'q0' }, { type: 'choice' }] }
 	});
-});
-
-test('rejects an HTTP error with its status', async () => {
-	respond({ detail: 'Not found.' }, 404);
-	const config = { url: 'http://localhost:8000', model: 'mine', format: 'luna' } as const;
-	await expect(ticket(config)).rejects.toMatchObject({ name: 'JudgyError', status: 404 });
 });

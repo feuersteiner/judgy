@@ -1,17 +1,8 @@
-import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { Judgy } from '../../index.ts';
+import { respond, sent } from '../fetch.ts';
 
 const png = 'iVBORw0KGgoAAAANSUhEUg==';
-
-const respond = (body: unknown, status = 200) =>
-	spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(body, { status }));
-
-const sent = (fetch: ReturnType<typeof respond>) => {
-	const [url, init] = fetch.mock.calls[0] ?? [];
-	return { url, headers: init?.headers, body: JSON.parse(`${init?.body}`) };
-};
-
-afterEach(() => mock.restore());
 
 const ticket = (log?: () => void) =>
 	Judgy.jev('key', 'jev-latest', { log })
@@ -39,13 +30,17 @@ test('sends a System One request and reads its answers', async () => {
 	expect(log).toHaveBeenCalledWith(expect.objectContaining({ tokens: 123 }));
 	expect(sent(fetch)).toEqual({
 		url: 'https://api.typesafe.ai/v1/systemone',
-		headers: { 'Content-Type': 'application/json', Authorization: 'Bearer key' },
+		headers: {
+			'Content-Type': 'application/json',
+			Authorization: 'Bearer key',
+			'TypeSafe-Danger-Zone-Images': 'true'
+		},
 		body: {
 			model: 'jev-latest',
 			state: 'The mug arrived cracked.',
 			questions: {
 				q0: { type: 'noul', instructions: 'Damaged?' },
-				q1: { type: 'choice', instructions: 'Action?', criteria: { approve: '', reject: '' } },
+				q1: { type: 'choice', instructions: 'Action?', criteria: { approve: null, reject: null } },
 				q2: { type: 'score', instructions: 'Urgency?', criteria: ['low', 'high'] }
 			}
 		}

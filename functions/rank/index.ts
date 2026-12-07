@@ -1,6 +1,5 @@
-import { bool, choice } from '../../questions/kinds.ts';
-import type { ChoiceAnswer } from '../../questions/types.ts';
-import { ask } from '../../requests/index.ts';
+import { bool } from '../../questions/kinds.ts';
+import { context } from '../../questions/index.ts';
 import type { Client } from '../../requests/types.ts';
 import type { Items } from '../../types.ts';
 import { map } from '../map/index.ts';
@@ -13,11 +12,11 @@ const rankItems = async (client: Client, items: Items, criterion: string) => {
 };
 
 const rankOptions = async (client: Client, text: string, options: readonly string[]) => {
-	const { option } = await ask(client, [{ type: 'text', text }], {
-		option: choice('Which option fits the text best?', options)
-	});
-	const { probabilities } = option as ChoiceAnswer;
-	return options.toSorted((a, b) => probabilities[b]! - probabilities[a]!);
+	if (!options.length) return [];
+	const { option } = await context(client, text)
+		.choice('option', 'Which option fits the text best?', options)
+		.run();
+	return options.toSorted((a, b) => option.probabilities[b]! - option.probabilities[a]!);
 };
 
 export const rank = (client: Client, first: Items | string, second: string | readonly string[]) =>

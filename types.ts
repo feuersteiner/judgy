@@ -22,5 +22,3 @@ export interface Doc {
 }
 
 export type Items = Record<string, string>;
-
-export type Pair = readonly [key: string, text: string];
