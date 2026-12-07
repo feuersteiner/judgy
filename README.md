@@ -20,13 +20,13 @@ const judgy = Judgy.jev(key, 'jev-latest', { yes: 0.7, no: 0.3, log: console.log
 const { damaged, action } = await judgy
 	.context(ticket)
 	.bool('damaged', 'Does the customer report a damaged item?')
-	.choice('action', 'What should we do?', ['approve', 'reject', 'escalate'])
+	.choice('action', 'What should we do?', { approve: 'Refund it.', reject: '', escalate: '' })
 	.run();
 ```
 
 - Options: `yes` (0.7), `no` (0.3), between is `unsure`; `log` gets requests, tokens, durations.
 - `.text()`, `.image(base64)` add context. `.score()` asks too; `.box()` gives `top`, `bottom`, `left`, `right`.
-- Each step names its key and types the result. Answers are `{ value, probability }`.
+- Each step's key is typed. Answers are `{ value, probability }` or `{ refused }`.
 - Sent on `run()` or await, all questions in one request. Two retries, then `JudgyError`.
 
 ## Functions
@@ -35,47 +35,47 @@ const { damaged, action } = await judgy
 const tickets = { t1: 'The mug arrived cracked.', t2: 'Love it!', t3: 'Site is down!' };
 ```
 
-### map
+### `map`
 
 ```ts
 await judgy.map(tickets, bool('Is the customer unhappy?')); // one request per item
 // { t1: { value: true, probability: 0.98 }, t2: { value: false, probability: 0.02 }, t3: { … } }
 ```
 
-### filter
+### `filter`
 
 ```ts
 await judgy.filter(tickets, 'The customer is unhappy.');
 // { t1: 'The mug arrived cracked.', t3: 'Site is down!' }
 ```
 
-### some
+### `some`
 
 ```ts
 await judgy.some(tickets, 'The customer is unhappy.'); // true
 ```
 
-### every
+### `every`
 
 ```ts
 await judgy.every(tickets, 'The customer is unhappy.'); // false
 ```
 
-### find
+### `find`
 
 ```ts
 await judgy.find(tickets, 'A problem with the website.'); // ['t3', 'Site is down!']
 await judgy.find(tickets, 'A question about an invoice.'); // undefined
 ```
 
-### findAll
+### `findAll`
 
 ```ts
 await judgy.findAll(tickets, 'Something went wrong for the customer.');
 // [['t3', 'Site is down!'], ['t1', 'The mug arrived cracked.']]
 ```
 
-### rank
+### `rank`
 
 ```ts
 await judgy.rank(tickets, 'Needs an answer today.');
@@ -84,14 +84,14 @@ await judgy.rank('The mug arrived cracked.', ['billing', 'damage', 'delay']);
 // ['damage', 'delay', 'billing']
 ```
 
-### tag
+### `tag`
 
 ```ts
 await judgy.tag(tickets.t1, { damage: 'Arrived broken.', delay: 'Arrived late.' });
 // ['damage']
 ```
 
-### match
+### `match`
 
 ```ts
 await judgy.match('Acme Inc., 12 Main St', 'ACME Incorporated, Main Street 12', 'the same company');
@@ -100,7 +100,7 @@ await judgy.match('Abbey Road (1969)', 'Abbey Road (2019 remaster)', 'the same a
 // { value: 'related', probability: 0.81 }
 ```
 
-### cite
+### `cite`
 
 ```ts
 await judgy.cite(email, 'The text promises a result.');
@@ -121,7 +121,7 @@ Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 ```
 
 - Each takes options last. Only Jev answers `box`. `judgy/docs` exports these docs.
-- `new Judgy(provider, options)` takes your own `{ answer(context, questions) }` object.
+- `new Judgy(provider, options)` takes your own `{ name, answer(context, questions) }` object.
 
 ## License
 
