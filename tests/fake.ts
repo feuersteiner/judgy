@@ -9,9 +9,9 @@ const unhappy: Record<string, Answer<unknown>> = {
 	[tickets.t3]: { value: true, probability: 0.95 }
 };
 
-export const fake = (answers = unhappy) => ({
+export const fake = () => ({
 	name: 'fake',
 	answer: mock<Provider['answer']>(async ([part], questions) => ({
-		answers: { [Object.keys(questions)[0]!]: answers[(part as TextPart).text]! }
+		answers: { [Object.keys(questions)[0]!]: unhappy[(part as TextPart).text]! }
 	}))
 });
