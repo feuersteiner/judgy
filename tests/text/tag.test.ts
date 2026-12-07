@@ -18,10 +18,11 @@ test('names the tags that apply, in the order given, in one request', async () =
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 });
 
-test('is empty when no tag applies, and sends nothing without tags', async () => {
+test('is empty when no tag applies or all are refused, and sends nothing without tags', async () => {
 	const provider = applies(0.1, 0.2, 0.05);
 	const judgy = new Judgy(provider);
 	expect(await judgy.tag(text, tags)).toEqual([]);
+	expect(await new Judgy(answering(() => ({ refused: 'safety' }))).tag(text, tags)).toEqual([]);
 	expect(await judgy.tag(text, {})).toEqual([]);
 	expect(provider.answer).toHaveBeenCalledTimes(1);
 });

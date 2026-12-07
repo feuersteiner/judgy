@@ -21,3 +21,8 @@ test('says two texts are related', async () => {
 		await judgy.match('Abbey Road (1969)', 'Abbey Road (2019 remaster)', 'the same album')
 	).toEqual({ value: 'related', probability: 0.81 });
 });
+
+test('hands a refusal back as is', async () => {
+	const judgy = new Judgy(answering(() => ({ refused: 'safety' })));
+	expect(await judgy.match('Acme Inc.', 'ACME Incorporated')).toEqual({ refused: 'safety' });
+});
