@@ -42,3 +42,5 @@ createJudgy().clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
 ## License
 
 [MIT](LICENSE).
+
+Built by [@feuersteiner](https://github.com/feuersteiner) with [@mlgxiii](https://github.com/mlgxiii).
