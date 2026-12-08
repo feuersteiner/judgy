@@ -127,4 +127,6 @@ Judgy.customLuna({ url, model, key, headers }); // your own Luna decisions endpo
 
 ## License
 
-MIT
+[MIT](LICENSE).
+
+Built by [@feuersteiner](https://github.com/feuersteiner) with [@mlgxiii](https://github.com/mlgxiii).
