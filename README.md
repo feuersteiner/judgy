@@ -24,10 +24,10 @@ const { damaged, action } = await judgy
 	.run();
 ```
 
-- Options: `yes` (0.7), `no` (0.3), between is `unsure`; `log` gets requests, tokens, durations.
-- `.text()`, `.image(base64)` add context. `.score()` asks too; `.box()` gives `top`, `bottom`, `left`, `right`.
+- Options: `yes` (0.7), `no` (0.3), between is `unsure`; `log` gets requests, tokens, durations, dropped inputs.
+- `.text()`, `.image(base64)`, `.video(base64)`, `.pdf(base64)` add context. `.score()` asks too; `.box()` gives `top`, `bottom`, `left`, `right`.
 - Each step's key is typed. Answers: `{ kind, value, probability }` or `{ refused }`.
-- Sent on `run()` or await, all questions in one request. Two retries, then `JudgyError`.
+- Sent on `run()`, all questions in one request. Two retries, then `JudgyError`.
 
 ## Functions
 
@@ -38,7 +38,7 @@ const tickets = { t1: 'The mug arrived cracked.', t2: 'Love it!', t3: 'Site is d
 ### `map`
 
 ```ts
-await judgy.map(tickets, bool('Is the customer unhappy?')); // one request per item
+await judgy.map(tickets, createBoolQuestion('Is the customer unhappy?')); // one request per item
 // { t1: { value: true, probability: 0.98 }, t2: { value: false, probability: 0.02 }, t3: { … } }
 ```
 
