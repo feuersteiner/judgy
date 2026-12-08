@@ -118,11 +118,12 @@ Judgy.jev(key, 'jev-latest'); // Jev, by TypeSafe
 Judgy.luna(key, 'gpt-6-luna'); // GPT Luna decisions, by OpenAI
 Judgy.google(key, 'gemini-decision-1'); // Gemini decisions, by Google
 Judgy.clef(key, 'clef', accountId); // Clef, on Cloudflare Workers AI
-Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
+Judgy.customSystemOne({ url, model, key, headers }); // your own SystemOne endpoint
+Judgy.customLuna({ url, model, key, headers }); // your own Luna decisions endpoint
 ```
 
 - Each takes options last. Only Jev answers `box`.
-- `new Judgy(provider, options)` takes your own `{ name, allowedInputs, allowedQuestions, run(context, questions) }` object.
+- `new Judgy(provider, options)` takes an instance of your own class that extends `BaseProvider`.
 
 ## License
 
