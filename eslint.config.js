@@ -32,7 +32,13 @@ export default defineConfig(
 	},
 	{
 		// Public functions keep their JSDoc block where they are declared.
-		files: ['src/index.ts', 'src/utils/context.ts', 'src/questions/**/*.ts', 'src/chain.ts'],
+		files: [
+			'src/index.ts',
+			'src/utils/context.ts',
+			'src/questions/**/*.ts',
+			'src/chain.ts',
+			'src/providers/base.ts'
+		],
 		rules: { 'local/comments': ['error', { jsdoc: true }] }
 	}
 );

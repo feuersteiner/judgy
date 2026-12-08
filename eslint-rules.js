@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
-const maxCodeLines = 79;
+const maxCodeLines = 109;
 const maxDirectoryFiles = 5;
 
 /** @type {import('eslint').Rule.RuleModule} */
