@@ -18,13 +18,14 @@ import { Judgy } from 'judgy';
 const judgy = Judgy.jev(key, 'jev-latest', { yes: 0.7, no: 0.3, log: console.log });
 
 const { damaged, action } = await judgy
-	.context(ticket)
+	.chain()
+	.text(ticket)
 	.bool('damaged', 'Does the customer report a damaged item?')
 	.choice('action', 'What should we do?', { approve: 'Refund it.', reject: '', escalate: '' })
 	.run();
 ```
 
-- Options: `yes` (0.7), `no` (0.3), between is `unsure`; `log` gets requests, tokens, durations, dropped inputs.
+- Options: `yes` (0.7), `no` (0.3), between is `unsure`; `log` gets requests, tokens, durations, dropped inputs and questions.
 - `.text()`, `.image(base64)`, `.video(base64)`, `.pdf(base64)` add context. `.score()` asks too; `.box()` gives `top`, `bottom`, `left`, `right`.
 - Each step's key is typed. Answers: `{ kind, value, probability }` or `{ refused }`.
 - Sent on `run()`, all questions in one request. Two retries, then `JudgyError`.
@@ -121,7 +122,7 @@ Judgy.custom({ url, model, key, headers, format: 'systemone' }); // or 'luna'
 ```
 
 - Each takes options last. Only Jev answers `box`.
-- `new Judgy(provider, options)` takes your own `{ name, allowedInputs, run(context, questions) }` object.
+- `new Judgy(provider, options)` takes your own `{ name, allowedInputs, allowedQuestions, run(context, questions) }` object.
 
 ## License
 
