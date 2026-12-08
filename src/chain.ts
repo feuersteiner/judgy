@@ -6,7 +6,7 @@ import {
 	createScoreQuestion
 } from './questions/index.ts';
 import type { InputContext } from './utils/context.ts';
-import type { Provider } from './providers/types.ts';
+import type { BaseProvider } from './providers/base.ts';
 import type {
 	BoolAnswer,
 	BoxAnswer,
@@ -17,13 +17,13 @@ import type {
 } from './questions/types.ts';
 
 export class JudgyChain<Answers = object> {
-	private readonly providerRun: Provider['run'];
+	private readonly providerRun: BaseProvider<unknown, never>['run'];
 	readonly context: readonly InputContext[];
 	readonly questions: Readonly<Record<string, Question>>;
 
 	/** A chain that sends its context and questions through `providerRun` on `run()`. */
 	constructor(
-		providerRun: Provider['run'],
+		providerRun: BaseProvider<unknown, never>['run'],
 		context: readonly InputContext[] = [],
 		questions: Readonly<Record<string, Question>> = {}
 	) {

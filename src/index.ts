@@ -2,24 +2,23 @@ export { JudgyError } from './utils/error.ts';
 export { QuestionKindEnum } from './questions/types.ts';
 export { InputContextTypeEnum } from './utils/context.ts';
 export { JudgyChain } from './chain.ts';
+export * from './providers/index.ts';
 import { JudgyError } from './utils/error.ts';
 import { JudgyChain } from './chain.ts';
+import * as providers from './providers/index.ts';
 import type { InputContext } from './utils/context.ts';
 import type { Question } from './questions/types.ts';
-import type { Provider } from './providers/types.ts';
-import type { JudgyParams } from './types.ts';
-
-const DEFAULT_PARAMS: JudgyParams = { yes: 0.7, no: 0.3, log: () => {} };
-const RETRIES = 2;
+import type { BaseProvider, ProviderConfig } from './providers/index.ts';
+import { DEFAULT_PARAMS, DEFAULT_RETRIES, type JudgyParams } from './types.ts';
 
 export class Judgy implements JudgyParams {
-	private readonly provider: Provider;
+	private readonly provider: BaseProvider<unknown, never>;
 	readonly yes: number;
 	readonly no: number;
 	readonly log: JudgyParams['log'];
 
 	/** A client on your own provider. `yes` and `no` default to 0.7 and 0.3. */
-	constructor(provider: Provider, params: Partial<JudgyParams> = {}) {
+	constructor(provider: BaseProvider<unknown, never>, params: Partial<JudgyParams> = {}) {
 		const { yes, no, log } = { ...DEFAULT_PARAMS, ...params };
 		this.provider = provider;
 		this.yes = yes;
@@ -28,6 +27,34 @@ export class Judgy implements JudgyParams {
 		if (this.no >= this.yes)
 			throw new JudgyError(`no (${this.no}) must be below yes (${this.yes}).`);
 	}
+
+	/** A Judgy on Jev, by TypeSafe. */
+	static readonly jev = (key: string, model: string, params?: Partial<JudgyParams>) =>
+		new Judgy(new providers.JevProvider(key, model), params);
+
+	/** A Judgy on GPT Luna decisions, by OpenAI. */
+	static readonly luna = (key: string, model: string, params?: Partial<JudgyParams>) =>
+		new Judgy(new providers.LunaProvider(key, model), params);
+
+	/** A Judgy on Gemini decisions, by Google. */
+	static readonly google = (key: string, model: string, params?: Partial<JudgyParams>) =>
+		new Judgy(new providers.GoogleProvider(key, model), params);
+
+	/** A Judgy on Clef, on Cloudflare Workers AI. */
+	static readonly clef = (
+		key: string,
+		model: string,
+		accountId: string,
+		params?: Partial<JudgyParams>
+	) => new Judgy(new providers.ClefProvider(key, model, accountId), params);
+
+	/** A Judgy on your own endpoint that speaks the SystemOne format. */
+	static readonly customSystemOne = (config: ProviderConfig, params?: Partial<JudgyParams>) =>
+		new Judgy(new providers.SystemOneProvider(config), params);
+
+	/** A Judgy on your own endpoint that speaks the Luna decisions format. */
+	static readonly customLuna = (config: ProviderConfig, params?: Partial<JudgyParams>) =>
+		new Judgy(new providers.LunaDecisionsProvider(config), params);
 
 	/** Starts an empty chain of context and questions. Nothing is sent before `run()`. */
 	readonly chain = () => new JudgyChain(this.run);
@@ -54,7 +81,7 @@ export class Judgy implements JudgyParams {
 				return [key, { refused }] as const;
 			});
 
-	private readonly run: Provider['run'] = async (parts, questions) => {
+	private readonly run: BaseProvider<unknown, never>['run'] = async (parts, questions) => {
 		const allowed = this.validate(parts);
 		const refused = this.refuse(questions);
 		const refusals = Object.fromEntries(refused);
@@ -65,7 +92,7 @@ export class Judgy implements JudgyParams {
 		const request = () => this.provider.run(allowed, asked);
 		const start = performance.now();
 		try {
-			const response = await Array.from({ length: RETRIES }).reduce(
+			const response = await Array.from({ length: DEFAULT_RETRIES }).reduce(
 				(result: ReturnType<typeof request>) => result.catch(request),
 				request()
 			);
