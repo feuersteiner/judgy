@@ -1,6 +1,6 @@
 # 💅 judgy
 
-Lodash for System One: zero-dependency utility and array functions where the predicate is a sentence.
+Zero-dependency TypeScript utilities for decision models. Lodash, but the callback is a sentence.
 
 [![npm](https://img.shields.io/npm/v/judgy?logo=npm)](https://www.npmjs.com/package/judgy)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/kESK4bgEPW)

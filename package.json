@@ -1,7 +1,7 @@
 {
 	"name": "judgy",
-	"version": "1.0.0",
-	"description": "Filter, rank, tag, and match text in TypeScript using plain-language rules and AI decision models.",
+	"version": "1.0.1",
+	"description": "Zero-dependency TypeScript utilities for decision models. Lodash, but the callback is a sentence.",
 	"keywords": [
 		"decision-model",
 		"system-one",
