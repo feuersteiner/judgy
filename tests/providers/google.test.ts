@@ -1,58 +1,54 @@
-import { expect, test } from 'bun:test';
-import { context, createJudgy, question } from '../../src/index.ts';
-import { fakeFetch, fraud, png, sent } from './fake.ts';
+import { afterEach, expect, test } from 'bun:test';
+import { Judgy, QuestionKindEnum } from '../../index.ts';
+import { tickets } from '../fake.ts';
+import { restoreFetch, stubFetch } from '../fetch.ts';
 
-const route = question('route').ask('Which team?').choice('billing', 'technical');
+afterEach(restoreFetch);
 
-test('sends a Gemini Decisions request', async () => {
-	const fetch = fakeFetch(new Response('{}'));
-	const ctx = context().text('First.').text('Second.').image(png);
-	await createJudgy({ fetch }).google('key', 'gemini-decision-1').run(ctx, [fraud, route]);
-	const { url, headers, body } = sent(fetch);
+const reply = {
+	answers: {
+		q0: { type: 'noul', noul: 0.97, confidence: 0.97 },
+		q1: { type: 'choice', choice: 'refund', probabilities: { refund: 0.93, reject: 0.07 } }
+	},
+	usage: { total_input_tokens: 120, total_output_tokens: 0, total_tokens: 120 }
+};
 
-	expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/decisions');
-	expect(headers['x-goog-api-key']).toBe('key');
-	expect(body).toEqual({
-		model: 'gemini-decision-1',
-		input: [
-			{ type: 'text', text: 'First.' },
-			{ type: 'text', text: '\n\nSecond.' },
-			{ type: 'image', data: png, mime_type: 'image/png' }
-		],
-		questions: {
-			q0: {
-				type: 'noul',
-				instructions: fraud.prompt,
-				criteria: {
-					true_description: fraud.criteria?.true,
-					false_description: fraud.criteria?.false
+test('google posts a decisions request with an x-goog-api-key and reads its answers', async () => {
+	const calls = stubFetch('https://generativelanguage.googleapis.com/v1beta/decisions', reply);
+	const judgy = Judgy.google('google-key', 'gemini-decision-1');
+
+	const answers = await judgy
+		.chain()
+		.text(tickets.t1)
+		.bool('damaged', 'Is the item damaged?')
+		.choice('action', 'What should we do?', { refund: 'Refund it.', reject: '' })
+		.run();
+
+	expect(calls).toEqual([
+		{
+			url: 'https://generativelanguage.googleapis.com/v1beta/decisions',
+			headers: { 'Content-Type': 'application/json', 'x-goog-api-key': 'google-key' },
+			body: {
+				model: 'gemini-decision-1',
+				input: [{ type: 'text', text: 'The mug arrived cracked.' }],
+				questions: {
+					q0: { type: 'noul', instructions: 'Is the item damaged?' },
+					q1: {
+						type: 'choice',
+						instructions: 'What should we do?',
+						criteria: { refund: 'Refund it.', reject: '' }
+					}
 				}
-			},
-			q1: { type: 'choice', instructions: 'Which team?', criteria: { billing: '', technical: '' } }
+			}
 		}
-	});
-});
-
-test('fails every answer when the request is blocked', async () => {
-	const blocked = { answers: {}, prompt_feedback: { block_reason: 'safety' } };
-	const fetch = fakeFetch(Response.json(blocked));
-	const ctx = context().text('Hello.');
-	const answer = await createJudgy({ fetch }).google('key', 'gemini-decision-1').run(ctx, fraud);
-
-	expect(answer).toMatchObject({
-		ok: false,
-		error: { message: 'google blocked the request: safety' }
-	});
-});
-
-test('puts the error message in the failure', async () => {
-	const error = { error: { code: 'safety', message: 'Request blocked.' } };
-	const fetch = fakeFetch(Response.json(error, { status: 400 }));
-	const ctx = context().text('Hello.');
-	const answer = await createJudgy({ fetch }).google('key', 'gemini-decision-1').run(ctx, fraud);
-
-	expect(answer).toMatchObject({
-		ok: false,
-		error: { status: 400, message: 'google responded with HTTP 400: Request blocked.' }
+	]);
+	expect(answers).toEqual({
+		damaged: { kind: QuestionKindEnum.Bool, value: true, probability: 0.97 },
+		action: {
+			kind: QuestionKindEnum.Choice,
+			value: 'refund',
+			probability: 0.93,
+			probabilities: { refund: 0.93, reject: 0.07 }
+		}
 	});
 });

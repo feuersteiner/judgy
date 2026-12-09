@@ -1,35 +1,49 @@
 {
 	"name": "judgy",
-	"version": "0.1.1",
-	"description": "A tiny, zero-dependency router for System 1 decision models.",
+	"version": "1.0.0",
+	"description": "Filter, rank, tag, and match text in TypeScript using plain-language rules and AI decision models.",
 	"keywords": [
-		"judgy",
-		"judge",
-		"system1",
-		"system-1",
 		"decision-model",
-		"decision-models",
-		"router",
-		"model-router",
-		"typescript",
-		"jev"
+		"system-one",
+		"natural-language",
+		"text-classification",
+		"semantic-matching",
+		"ranking",
+		"tagging",
+		"jev",
+		"clef",
+		"gpt-6-luna",
+		"gemini-decision-1",
+		"typescript"
 	],
 	"license": "MIT",
 	"type": "module",
 	"sideEffects": false,
-	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
+		},
+		"./types": {
+			"types": "./dist/types.d.ts",
+			"default": "./dist/types.js"
 		}
+	},
+	"imports": {
+		"#utils": "./dist/src/utils/index.js",
+		"#questions": "./dist/src/questions/index.js",
+		"#providers": "./dist/src/providers/index.js",
+		"#functions": "./dist/src/functions/index.js"
 	},
 	"files": [
 		"dist",
 		"README.md",
 		"LICENSE"
 	],
+	"engines": {
+		"node": ">=22"
+	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/feuersteiner/judgy.git"
@@ -47,9 +61,9 @@
 		"build": "rm -rf dist && tsc -p tsconfig.build.json",
 		"prepack": "bun run build",
 		"check": "tsc --noEmit",
+		"test": "bun test",
 		"lint": "prettier --check . && eslint .",
-		"format": "prettier --write .",
-		"test": "bun test"
+		"format": "prettier --write ."
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

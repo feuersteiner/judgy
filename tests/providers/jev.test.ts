@@ -1,77 +1,58 @@
-import { expect, test } from 'bun:test';
-import { context, createJudgy } from '../../src/index.ts';
-import { action, fakeFetch, fraud, png, sent, urgency } from './fake.ts';
+import { afterEach, expect, test } from 'bun:test';
+import { Judgy, QuestionKindEnum } from '../../index.ts';
+import { tickets } from '../fake.ts';
+import { restoreFetch, stubFetch } from '../fetch.ts';
 
-const ctx = context().text('The mug arrived cracked.');
+afterEach(restoreFetch);
 
-test('sends a System One request', async () => {
-	const fetch = fakeFetch(new Response('{}'));
-	await createJudgy({ fetch }).jev('key', 'jev-latest').run(ctx, [fraud, action, urgency]);
-	const { url, headers, body } = sent(fetch);
+const reply = {
+	answers: {
+		q0: { type: 'noul', noul: 0.97 },
+		q1: { type: 'choice', choice: 'refund', probabilities: { refund: 0.93, reject: 0.07 } }
+	},
+	usage: { input_tokens: 120, output_tokens: 3 }
+};
 
-	expect(url).toBe('https://api.typesafe.ai/v1/systemone');
-	expect(headers).toEqual({ 'Content-Type': 'application/json', Authorization: 'Bearer key' });
-	expect(body).toEqual({
-		model: 'jev-latest',
-		state: 'The mug arrived cracked.',
-		questions: {
-			q0: { type: 'noul', instructions: fraud.prompt, criteria: fraud.criteria },
-			q1: { type: 'choice', instructions: action.prompt, criteria: action.criteria },
-			q2: { type: 'score', instructions: urgency.prompt, criteria: urgency.levels }
+test('jev posts a SystemOne request with a Bearer key and reads its answers', async () => {
+	const calls = stubFetch('https://api.typesafe.ai/v1/systemone', reply);
+	const judgy = Judgy.jev('jev-key', 'jev-latest');
+
+	const answers = await judgy
+		.chain()
+		.text(tickets.t1)
+		.bool('damaged', 'Is the item damaged?')
+		.choice('action', 'What should we do?', { refund: 'Refund it.', reject: '' })
+		.run();
+
+	expect(calls).toEqual([
+		{
+			url: 'https://api.typesafe.ai/v1/systemone',
+			headers: {
+				'Content-Type': 'application/json',
+				Authorization: 'Bearer jev-key',
+				'TypeSafe-Danger-Zone-Images': 'true'
+			},
+			body: {
+				model: 'jev-latest',
+				state: 'The mug arrived cracked.',
+				questions: {
+					q0: { type: 'noul', instructions: 'Is the item damaged?' },
+					q1: {
+						type: 'choice',
+						instructions: 'What should we do?',
+						criteria: { refund: 'Refund it.', reject: null }
+					}
+				}
+			}
 		}
-	});
-});
-
-test('sends images as assets named in the state, with the images header', async () => {
-	const fetch = fakeFetch(new Response('{}'));
-	await createJudgy({ fetch }).jev('key', 'jev-latest').run(ctx.image(png), fraud);
-	const { headers, body } = sent(fetch);
-	const [text, reference] = body.state;
-
-	expect(headers['TypeSafe-Danger-Zone-Images']).toBe('true');
-	expect(text).toBe('The mug arrived cracked.');
-	expect(body.assets).toEqual({
-		[reference]: { type: 'image', format: 'png', data_base64: png }
-	});
-});
-
-test('reads choice and score answers, and fails only a malformed one', async () => {
-	const choice = {
-		type: 'choice',
-		choice: 'approve',
-		confidence: 0.6,
-		probabilities: { approve: 0.8, reject: 0.2 }
-	};
-	const probabilities = { 0: 0.2, 1: 0.3, 2: 0.5 };
-	const score = { type: 'score', score: 42, confidence: 0.5, probabilities };
-	const fetch = fakeFetch(Response.json({ answers: { q0: choice, q1: score } }));
-	const answers = await createJudgy({ fetch }).jev('key', 'jev-latest').run(ctx, [action, urgency]);
-
-	expect(answers.action).toEqual({
-		ok: true,
-		value: 'approve',
-		confidence: 0.6,
-		probabilities: { approve: 0.8, reject: 0.2 },
-		raw: choice
-	});
-	expect(answers.urgency).toMatchObject({
-		ok: false,
-		error: { message: expect.stringContaining('between 0 and 2') }
-	});
-});
-
-test('fails a choice whose probabilities do not sum to 1', async () => {
-	const choice = {
-		type: 'choice',
-		choice: 'approve',
-		confidence: 1,
-		probabilities: { approve: 1, reject: 1 }
-	};
-	const fetch = fakeFetch(Response.json({ answers: { q0: choice } }));
-	const answer = await createJudgy({ fetch }).jev('key', 'jev-latest').run(ctx, action);
-
-	expect(answer).toMatchObject({
-		ok: false,
-		error: { message: expect.stringContaining('sum to 1') }
+	]);
+	expect(answers).toEqual({
+		damaged: { kind: QuestionKindEnum.Bool, value: true, probability: 0.97 },
+		action: {
+			kind: QuestionKindEnum.Choice,
+			value: 'refund',
+			probability: 0.93,
+			probabilities: { refund: 0.93, reject: 0.07 }
+		}
 	});
 });

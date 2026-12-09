@@ -1,70 +1,65 @@
-import { expect, test } from 'bun:test';
-import { context, createJudgy, question } from '../../src/index.ts';
-import { action, fakeFetch, fraud, jpeg, sent, urgency } from './fake.ts';
+import { afterEach, expect, test } from 'bun:test';
+import { Judgy, QuestionKindEnum } from '../../index.ts';
+import { tickets } from '../fake.ts';
+import { restoreFetch, stubFetch } from '../fetch.ts';
 
-const ctx = context().text('The mug arrived cracked.');
-const damaged = question('damaged').ask('Was it damaged?').bool();
-const luna = (fetch: ReturnType<typeof fakeFetch>) =>
-	createJudgy({ fetch }).luna('key', 'gpt-6-luna');
+afterEach(restoreFetch);
 
-test('sends an OpenAI Decisions request', async () => {
-	const fetch = fakeFetch(new Response('{}'));
-	await luna(fetch).run(ctx, [damaged, fraud, action, urgency]);
-	const { url, headers, body } = sent(fetch);
-	const [predicate, truth, choice, score] = body.questions;
-
-	expect(url).toBe('https://api.openai.com/v1/decisions');
-	expect(headers.Authorization).toBe('Bearer key');
-	expect(body.input).toBe('The mug arrived cracked.');
-	expect(predicate).toEqual({ type: 'predicate', name: 'damaged', instructions: damaged.prompt });
-	expect(truth).toMatchObject({ type: 'choice', name: 'fraud' });
-	expect(truth.choices).toEqual([
-		{ value: true, description: fraud.criteria?.true },
-		{ value: false, description: fraud.criteria?.false }
-	]);
-	expect(choice.choices).toEqual([
-		{ value: 'approve', description: 'The damage is clear.' },
-		{ value: 'reject', description: 'No damage is visible.' }
-	]);
-	expect(score).toMatchObject({
-		type: 'score',
-		levels: urgency.levels.map((label) => ({ label }))
-	});
-});
-
-test('sends images as data URLs inside one user message', async () => {
-	const fetch = fakeFetch(new Response('{}'));
-	await luna(fetch).run(ctx.image(jpeg), damaged);
-
-	expect(sent(fetch).body.input).toEqual([
+const reply = {
+	answers: [
+		{ type: 'predicate', name: 'q0', probability: 0.97 },
 		{
-			role: 'user',
-			content: [
-				{ type: 'input_text', text: 'The mug arrived cracked.' },
-				{ type: 'input_image', image_url: `data:image/jpeg;base64,${jpeg}` }
+			type: 'choice',
+			name: 'q1',
+			probability: 0.93,
+			probabilities: [
+				{ value: 'refund', probability: 0.93 },
+				{ value: 'reject', probability: 0.07 }
 			]
 		}
+	],
+	usage: { input_tokens: 120 }
+};
+
+test('luna posts a decisions request with a Bearer key and reads its answers', async () => {
+	const calls = stubFetch('https://api.openai.com/v1/decisions', reply);
+	const judgy = Judgy.luna('openai-key', 'gpt-6-luna');
+
+	const answers = await judgy
+		.chain()
+		.text(tickets.t1)
+		.bool('damaged', 'Is the item damaged?')
+		.choice('action', 'What should we do?', { refund: 'Refund it.', reject: '' })
+		.run();
+
+	expect(calls).toEqual([
+		{
+			url: 'https://api.openai.com/v1/decisions',
+			headers: { 'Content-Type': 'application/json', Authorization: 'Bearer openai-key' },
+			body: {
+				model: 'gpt-6-luna',
+				input: [
+					{ role: 'user', content: [{ type: 'input_text', text: 'The mug arrived cracked.' }] }
+				],
+				questions: [
+					{ type: 'predicate', name: 'q0', instructions: 'Is the item damaged?' },
+					{
+						type: 'choice',
+						name: 'q1',
+						instructions: 'What should we do?',
+						choices: [{ value: 'refund', description: 'Refund it.' }, { value: 'reject' }]
+					}
+				]
+			}
+		}
 	]);
-});
-
-test('matches answers by name, and a refusal or a missing answer fails only its question', async () => {
-	const truth = [true, false].map((value, index) => ({ value, probability: [0.3, 0.7][index] }));
-	const levels = [0.1, 0.2, 0.7].map((probability, value) => ({ value, label: '', probability }));
-	const answers = [
-		{ type: 'score', name: 'urgency', score: 1.6, confidence: 0.5, probabilities: levels },
-		{ type: 'refusal', name: 'damaged' },
-		{ type: 'choice', name: 'fraud', choice: false, confidence: 0.4, probabilities: truth }
-	];
-	const asked = [damaged, fraud, urgency, action] as const;
-	const result = await luna(fakeFetch(Response.json({ answers }))).run(ctx, asked);
-
-	expect(result.damaged).toMatchObject({
-		error: { message: 'luna declined to answer "damaged".' }
-	});
-	expect(result.fraud).toMatchObject({ ok: true, value: false, probability: 0.3 });
-	expect(result.urgency).toMatchObject({ ok: true, value: 1.6, probabilities: [0.1, 0.2, 0.7] });
-	expect(result.action).toMatchObject({
-		ok: false,
-		error: { message: expect.stringContaining('got 0') }
+	expect(answers).toEqual({
+		damaged: { kind: QuestionKindEnum.Bool, value: true, probability: 0.97 },
+		action: {
+			kind: QuestionKindEnum.Choice,
+			value: 'refund',
+			probability: 0.93,
+			probabilities: { refund: 0.93, reject: 0.07 }
+		}
 	});
 });
