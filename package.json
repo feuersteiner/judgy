@@ -1,6 +1,6 @@
 {
 	"name": "judgy",
-	"version": "0.1.1",
+	"version": "1.0.0",
 	"description": "Lodash for System One: array functions where the predicate is a sentence.",
 	"keywords": [
 		"judgy",
