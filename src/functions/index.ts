@@ -5,3 +5,5 @@ export * from './some.ts';
 export * from './every.ts';
 export * from './find.ts';
 export * from './rank.ts';
+export * from './tag.ts';
+export * from './match.ts';

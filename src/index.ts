@@ -78,6 +78,18 @@ export class Judgy implements JudgyParams {
 	readonly rank = (items: Readonly<Record<string, string>>, criterion: string) =>
 		functions.rank(this, items, criterion);
 
+	/** The names in `tags`, `{ name: description }`, whose description is `yes` for `text`. */
+	readonly tag = (text: string, tags: Readonly<Record<string, string>>) =>
+		functions.tag(this, text, tags);
+
+	/** Whether `first` and `second` are `as` given, as `{ value, probability }`. */
+	readonly match = (
+		first: string,
+		second: string,
+		as?: string,
+		options?: { firstLabel?: string; secondLabel?: string; prompt?: string }
+	) => functions.match(this, first, second, as, options);
+
 	private readonly report = (entry: unknown) =>
 		Promise.resolve(entry)
 			.then(this.log)
