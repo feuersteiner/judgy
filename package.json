@@ -61,6 +61,7 @@
 		"build": "rm -rf dist && tsc -p tsconfig.build.json",
 		"prepack": "bun run build",
 		"check": "tsc --noEmit",
+		"test": "bun test",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write ."
 	},
