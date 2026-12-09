@@ -10,6 +10,8 @@ import { map } from './functions/map.ts';
 import { filter } from './functions/filter.ts';
 import { some } from './functions/some.ts';
 import { every } from './functions/every.ts';
+import { find } from './functions/find.ts';
+import { rank } from './functions/rank.ts';
 import * as providers from './providers/index.ts';
 import type { InputContext } from './utils/context.ts';
 import type { Question } from './questions/types.ts';
@@ -79,6 +81,14 @@ export class Judgy implements JudgyParams {
 	/** Whether the predicate is `yes` for every item. `true` when there are none. */
 	readonly every = (items: Readonly<Record<string, string>>, predicate: string) =>
 		every(this, items, predicate);
+
+	/** The item most likely to match the description, as `[key, text]`, if it is `yes`. */
+	readonly find = (items: Readonly<Record<string, string>>, description: string) =>
+		find(this, items, description);
+
+	/** Every item as `[key, text]`, from most to least likely to meet the criterion. */
+	readonly rank = (items: Readonly<Record<string, string>>, criterion: string) =>
+		rank(this, items, criterion);
 
 	private readonly report = (entry: unknown) =>
 		Promise.resolve(entry)
