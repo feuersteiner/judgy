@@ -1,5 +1,5 @@
-import { QuestionKindEnum } from '../../questions/types.ts';
-import type { BoxAnswer } from '../../questions/types.ts';
+import { QuestionKindEnum } from '#questions';
+import type { BoxAnswer } from '#questions';
 
 export const SYSTEM_ONE_TYPES: Readonly<Record<QuestionKindEnum, string>> = {
 	[QuestionKindEnum.Bool]: 'noul',

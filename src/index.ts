@@ -1,21 +1,9 @@
-export { JudgyError } from './utils/error.ts';
-export { QuestionKindEnum } from './questions/types.ts';
-export { InputContextTypeEnum } from './utils/context.ts';
-export { JudgyChain } from './functions/chain.ts';
-export * from './providers/index.ts';
-export * from './questions/index.ts';
-import { JudgyError } from './utils/error.ts';
-import { JudgyChain } from './functions/chain.ts';
-import { map } from './functions/map.ts';
-import { filter } from './functions/filter.ts';
-import { some } from './functions/some.ts';
-import { every } from './functions/every.ts';
-import { find } from './functions/find.ts';
-import { rank } from './functions/rank.ts';
-import * as providers from './providers/index.ts';
-import type { InputContext } from './utils/context.ts';
-import type { Question } from './questions/types.ts';
-import type { BaseProvider, ProviderConfig } from './providers/index.ts';
+import { JudgyError } from '#utils';
+import * as functions from '#functions';
+import * as providers from '#providers';
+import type { InputContext } from '#utils';
+import type { Question } from '#questions';
+import type { BaseProvider, ProviderConfig } from '#providers';
 import { DEFAULT_PARAMS, DEFAULT_RETRIES, type JudgyParams } from './types.ts';
 
 export class Judgy implements JudgyParams {
@@ -64,31 +52,31 @@ export class Judgy implements JudgyParams {
 		new Judgy(new providers.LunaDecisionsProvider(config), params);
 
 	/** Starts an empty chain of context and questions. Nothing is sent before `run()`. */
-	readonly chain = () => new JudgyChain(this.run);
+	readonly chain = () => new functions.JudgyChain(this.run);
 
 	/** Asks one question about each item, in parallel, and resolves to the answers by key. */
 	readonly map = <Kind extends Question>(items: Readonly<Record<string, string>>, question: Kind) =>
-		map(this, items, question);
+		functions.map(this, items, question);
 
 	/** Keeps the items where the predicate is `yes`, as `{ key: text }`. */
 	readonly filter = (items: Readonly<Record<string, string>>, predicate: string) =>
-		filter(this, items, predicate);
+		functions.filter(this, items, predicate);
 
 	/** Whether the predicate is `yes` for at least one item. */
 	readonly some = (items: Readonly<Record<string, string>>, predicate: string) =>
-		some(this, items, predicate);
+		functions.some(this, items, predicate);
 
 	/** Whether the predicate is `yes` for every item. `true` when there are none. */
 	readonly every = (items: Readonly<Record<string, string>>, predicate: string) =>
-		every(this, items, predicate);
+		functions.every(this, items, predicate);
 
 	/** The item most likely to match the description, as `[key, text]`, if it is `yes`. */
 	readonly find = (items: Readonly<Record<string, string>>, description: string) =>
-		find(this, items, description);
+		functions.find(this, items, description);
 
 	/** Every item as `[key, text]`, from most to least likely to meet the criterion. */
 	readonly rank = (items: Readonly<Record<string, string>>, criterion: string) =>
-		rank(this, items, criterion);
+		functions.rank(this, items, criterion);
 
 	private readonly report = (entry: unknown) =>
 		Promise.resolve(entry)

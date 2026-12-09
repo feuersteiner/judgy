@@ -1,14 +1,7 @@
-import { JudgyError } from '../utils/error.ts';
-import { InputContextTypeEnum } from '../utils/context.ts';
-import { QuestionKindEnum } from '../questions/types.ts';
-import type { InputContext } from '../utils/context.ts';
-import type {
-	Answer,
-	ChoiceQuestion,
-	Question,
-	Refusal,
-	ScoreQuestion
-} from '../questions/types.ts';
+import { InputContextTypeEnum, JudgyError } from '#utils';
+import { QuestionKindEnum } from '#questions';
+import type { InputContext } from '#utils';
+import type { Answer, ChoiceQuestion, Question, Refusal, ScoreQuestion } from '#questions';
 
 export interface ProviderResponse {
 	readonly answers: Readonly<Record<string, Answer | Refusal>>;

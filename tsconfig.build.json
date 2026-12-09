@@ -4,10 +4,10 @@
 		"noEmit": false,
 		"declaration": true,
 		"rewriteRelativeImportExtensions": true,
-		"rootDir": "src",
+		"rootDir": ".",
 		"outDir": "dist",
 		"lib": ["ESNext", "DOM"],
 		"types": []
 	},
-	"files": ["src/index.ts", "src/types.ts"]
+	"files": ["index.ts", "types.ts"]
 }

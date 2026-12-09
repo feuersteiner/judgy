@@ -1,8 +1,8 @@
-import { InputContextTypeEnum } from '../../utils/context.ts';
-import { QuestionKindEnum } from '../../questions/types.ts';
+import { InputContextTypeEnum } from '#utils';
+import { QuestionKindEnum } from '#questions';
 import { BaseSystemOneProvider } from './base.ts';
-import type { InputContext } from '../../utils/context.ts';
-import type { Question } from '../../questions/types.ts';
+import type { InputContext } from '#utils';
+import type { Question } from '#questions';
 import type { ProviderResponse } from '../base.ts';
 import type { SystemOneQuestion, SystemOneResponse } from './types.ts';
 

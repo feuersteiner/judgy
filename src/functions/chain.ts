@@ -1,13 +1,13 @@
-import { InputContextTypeEnum } from '../utils/context.ts';
+import { InputContextTypeEnum } from '#utils';
 import {
 	createBoolQuestion,
 	createBoxQuestion,
 	createChoiceQuestion,
 	createScoreQuestion
-} from '../questions/index.ts';
-import type { InputContext } from '../utils/context.ts';
-import type { BaseProvider } from '../providers/base.ts';
-import type { Answer, Question, Refusal } from '../questions/types.ts';
+} from '#questions';
+import type { InputContext } from '#utils';
+import type { BaseProvider } from '#providers';
+import type { Answer, Question, Refusal } from '#questions';
 
 export class JudgyChain<Answers = object> {
 	private readonly providerRun: BaseProvider<unknown, never>['run'];

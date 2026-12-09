@@ -1,5 +1,5 @@
 import type { Judgy } from '../index.ts';
-import type { Question } from '../questions/types.ts';
+import type { Question } from '#questions';
 
 export const map = async <Kind extends Question>(
 	judgy: Judgy,

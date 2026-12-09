@@ -1,10 +1,9 @@
-import { JudgyError } from '../../utils/error.ts';
-import { InputContextTypeEnum } from '../../utils/context.ts';
-import { QuestionKindEnum } from '../../questions/types.ts';
+import { InputContextTypeEnum, JudgyError } from '#utils';
+import { QuestionKindEnum } from '#questions';
 import { BaseProvider } from '../base.ts';
 import { SYSTEM_ONE_TYPES } from './types.ts';
-import type { InputContext } from '../../utils/context.ts';
-import type { Answer, Question } from '../../questions/types.ts';
+import type { InputContext } from '#utils';
+import type { Answer, Question } from '#questions';
 import type { ProviderResponse } from '../base.ts';
 import type {
 	SystemOneAnswer,

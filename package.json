@@ -26,6 +26,12 @@
 			"default": "./dist/types.js"
 		}
 	},
+	"imports": {
+		"#utils": "./dist/src/utils/index.js",
+		"#questions": "./dist/src/questions/index.js",
+		"#providers": "./dist/src/providers/index.js",
+		"#functions": "./dist/src/functions/index.js"
+	},
 	"files": [
 		"dist",
 		"README.md",

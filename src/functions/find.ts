@@ -1,5 +1,5 @@
 import { map } from './map.ts';
-import { createBoolQuestion } from '../questions/index.ts';
+import { createBoolQuestion } from '#questions';
 import type { Judgy } from '../index.ts';
 
 export const find = async (
