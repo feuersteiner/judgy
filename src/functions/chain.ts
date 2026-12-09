@@ -1,20 +1,13 @@
-import { InputContextTypeEnum } from './utils/context.ts';
+import { InputContextTypeEnum } from '../utils/context.ts';
 import {
 	createBoolQuestion,
 	createBoxQuestion,
 	createChoiceQuestion,
 	createScoreQuestion
-} from './questions/index.ts';
-import type { InputContext } from './utils/context.ts';
-import type { BaseProvider } from './providers/base.ts';
-import type {
-	BoolAnswer,
-	BoxAnswer,
-	ChoiceAnswer,
-	Question,
-	Refusal,
-	ScoreAnswer
-} from './questions/types.ts';
+} from '../questions/index.ts';
+import type { InputContext } from '../utils/context.ts';
+import type { BaseProvider } from '../providers/base.ts';
+import type { Answer, Question, Refusal } from '../questions/types.ts';
 
 export class JudgyChain<Answers = object> {
 	private readonly providerRun: BaseProvider<unknown, never>['run'];
@@ -46,25 +39,31 @@ export class JudgyChain<Answers = object> {
 
 	/** Asks a yes/no question, answered under `key`. */
 	readonly bool = <Key extends string>(key: Key, prompt: string) =>
-		this.ask<BoolAnswer, Key>(key, createBoolQuestion(prompt));
+		this.ask(key, createBoolQuestion(prompt));
 
 	/** Asks for one of the options, answered under `key`. */
 	readonly choice = <Key extends string>(
 		key: Key,
 		prompt: string,
 		options: Readonly<Record<string, string>>
-	) => this.ask<ChoiceAnswer, Key>(key, createChoiceQuestion(prompt, options));
+	) => this.ask(key, createChoiceQuestion(prompt, options));
 
 	/** Asks for one of the levels, answered under `key`. */
 	readonly score = <Key extends string>(
 		key: Key,
 		prompt: string,
 		levels: Readonly<Record<string, string>>
-	) => this.ask<ScoreAnswer, Key>(key, createScoreQuestion(prompt, levels));
+	) => this.ask(key, createScoreQuestion(prompt, levels));
 
 	/** Asks where something is in the image, answered under `key`. */
 	readonly box = <Key extends string>(key: Key, prompt: string) =>
-		this.ask<BoxAnswer, Key>(key, createBoxQuestion(prompt));
+		this.ask(key, createBoxQuestion(prompt));
+
+	/** Asks a ready-made question under the key. */
+	readonly ask = <Kind extends Question, Key extends string>(key: Key, question: Kind) =>
+		new JudgyChain<
+			Omit<Answers, Key> & Record<Key, Extract<Answer, { kind: Kind['kind'] }> | Refusal>
+		>(this.providerRun, this.context, { ...this.questions, [key]: question });
 
 	/** Sends every question in one request and resolves to the answers. */
 	readonly run = async () =>
@@ -72,11 +71,4 @@ export class JudgyChain<Answers = object> {
 
 	private readonly add = (type: InputContextTypeEnum, value: string) =>
 		new JudgyChain<Answers>(this.providerRun, [...this.context, { type, value }], this.questions);
-
-	private readonly ask = <Answer, Key extends string>(key: Key, question: Question) =>
-		new JudgyChain<Omit<Answers, Key> & Record<Key, Answer | Refusal>>(
-			this.providerRun,
-			this.context,
-			{ ...this.questions, [key]: question }
-		);
 }
