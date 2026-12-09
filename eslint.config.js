@@ -36,7 +36,7 @@ export default defineConfig(
 			'src/index.ts',
 			'src/utils/context.ts',
 			'src/questions/**/*.ts',
-			'src/chain.ts',
+			'src/functions/chain.ts',
 			'src/providers/base.ts'
 		],
 		rules: { 'local/comments': ['error', { jsdoc: true }] }
