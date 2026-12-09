@@ -90,6 +90,13 @@ export class Judgy implements JudgyParams {
 		options?: { firstLabel?: string; secondLabel?: string; prompt?: string }
 	) => functions.match(this, first, second, as, options);
 
+	/** The lines of `source` that prove the statement and those that contradict it, each best first. */
+	readonly cite = (
+		source: string,
+		statement: string,
+		options?: { provesPrompt?: string; contradictsPrompt?: string; confidence?: number }
+	) => functions.cite(this, source, statement, options);
+
 	private readonly report = (entry: unknown) =>
 		Promise.resolve(entry)
 			.then(this.log)
