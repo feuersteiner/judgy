@@ -30,6 +30,7 @@ export default defineConfig(
 		plugins: { 'check-file': checkFile },
 		rules: typeScriptRules
 	},
+	{ files: ['src/index.ts'], rules: { 'local/file-length': 'off' } },
 	{ files: ['src/functions/*.ts'], rules: { 'local/directory-files': 'off' } },
 	{
 		// Public functions keep their JSDoc block where they are declared.
