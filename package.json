@@ -1,16 +1,20 @@
 {
 	"name": "judgy",
 	"version": "1.0.0",
-	"description": "Lodash for System One: array functions where the predicate is a sentence.",
+	"description": "Filter, rank, tag, and match text in TypeScript using plain-language rules and AI decision models.",
 	"keywords": [
-		"judgy",
-		"judge",
-		"system1",
-		"system-1",
 		"decision-model",
-		"decision-models",
-		"typescript",
-		"jev"
+		"system-one",
+		"natural-language",
+		"text-classification",
+		"semantic-matching",
+		"ranking",
+		"tagging",
+		"jev",
+		"clef",
+		"gpt-6-luna",
+		"gemini-decision-1",
+		"typescript"
 	],
 	"license": "MIT",
 	"type": "module",
